@@ -395,6 +395,8 @@
   </main>
 
   <script>
+    const DEFAULT_GEMINI_API_KEY = "AQ.Ab8RN6JE69m-6HKPzyTb4R__aTs7f-ulUDsKCAFM_H3UT6wMHg";
+
     const DEFAULT_CATALOG = [
       {"product": "Red 390", "hsd": 55}, {"product": "Z390", "hsd": 55}, {"product": "vl125", "hsd": 55}, {"product": "v125", "hsd": 55},
       {"product": "vl250", "hsd": 55}, {"product": "vl500", "hsd": 55}, {"product": "vl10f", "hsd": 55}, {"product": "vl10-1", "hsd": 55},
@@ -569,12 +571,16 @@
       catch (e) {}
     }
 
-    // Dọn dữ liệu phiên cũ ngay khi mở trang để luôn trắng kết quả
+    function getActiveApiKey() {
+      const inputVal = document.getElementById("apiKeyInput")?.value.trim();
+      return inputVal || DEFAULT_GEMINI_API_KEY.trim();
+    }
+
     clearPersistedSessionItems();
 
     let catalog = safeGetJson(STORAGE_KEYS.catalog, DEFAULT_CATALOG.slice());
     if (!catalog.length) catalog = DEFAULT_CATALOG.slice();
-    let items = []; // Luôn rỗng khi mở lại
+    let items = [];
     let selectedFiles = [];
     let selectedPage = "all";
     let editingHsdId = null;
@@ -831,7 +837,7 @@
         showToast("Vui lòng chọn ít nhất 1 ảnh để quét", "error");
         return;
       }
-      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      const apiKey = getActiveApiKey();
       const statusEl = document.getElementById("scanStatus");
       const progressEl = document.getElementById("scanProgress");
       const btn = document.getElementById("scanBtn");
@@ -1345,7 +1351,12 @@
     document.addEventListener("DOMContentLoaded", () => {
       clearPersistedSessionItems();
 
-      const apiKey = getActiveApiKey(AQ.Ab8RN6JE69m-6HKPzyTb4R__aTs7f-ulUDsKCAFM_H3UT6wMHg);
+      const apiKeyInput = document.getElementById("apiKeyInput");
+      const savedKey = safeGetString(STORAGE_KEYS.apiKey, "");
+      apiKeyInput.value = savedKey || DEFAULT_GEMINI_API_KEY;
+      apiKeyInput.addEventListener("change", e => {
+        safeSetString(STORAGE_KEYS.apiKey, e.target.value.trim());
+        showToast("Đã lưu Gemini API Key", "success");
       });
 
       document.getElementById("confirmOkBtn").addEventListener("click", () => {
