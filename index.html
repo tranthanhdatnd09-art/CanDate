@@ -1421,5 +1421,25 @@ async function scanImageOffline(file) {
   }
 }
 </script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Bảo vệ ô apiKeyInput nếu bị ẩn hoặc xóa
+  const apiKeyInput = document.getElementById("apiKeyInput");
+  if (apiKeyInput && typeof safeGetString === "function") {
+    apiKeyInput.value = safeGetString(STORAGE_KEYS?.apiKey, "");
+  }
+
+  // Chặn luồng API cũ và chạy OCR cục bộ khi chọn ảnh
+  document.querySelectorAll('input[type="file"]').forEach((input) => {
+    input.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file && typeof scanImageOffline === "function") {
+        e.stopImmediatePropagation();
+        scanImageOffline(file);
+      }
+    }, true);
+  });
+});
+</script>
 </body>
 </html>
