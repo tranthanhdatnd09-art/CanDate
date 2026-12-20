@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1393,5 +1394,32 @@
       renderAll();
     });
   </script>
+<script>
+async function scanImageOffline(file) {
+  if (!file) return;
+  try {
+    const result = await Tesseract.recognize(file, 'eng', {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          console.log('Đang quét:', Math.round(m.progress * 100) + '%');
+        }
+      }
+    });
+
+    const text = result.data.text || '';
+    const dateRegex = /\b(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})\b/g;
+    const matches = text.match(dateRegex);
+
+    if (matches && matches.length > 0) {
+      const detectedDate = matches[matches.length - 1];
+      alert('Đã đọc được HSD: ' + detectedDate + '\n(Vui lòng kiểm tra lại trước khi lưu)');
+    } else {
+      alert('Không tìm thấy định dạng ngày rõ ràng. Văn bản đọc được:\n' + text);
+    }
+  } catch (err) {
+    alert('Lỗi khi quét ảnh cục bộ: ' + err.message);
+  }
+}
+</script>
 </body>
 </html>
