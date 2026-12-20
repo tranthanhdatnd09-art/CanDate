@@ -1345,11 +1345,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       clearPersistedSessionItems();
 
-      const apiKeyInput = document.getElementById("apiKeyInput");
-      apiKeyInput.value = safeGetString(STORAGE_KEYS.apiKey, "");
-      apiKeyInput.addEventListener("change", e => {
-        safeSetString(STORAGE_KEYS.apiKey, e.target.value.trim());
-        showToast("Đã lưu Gemini API Key", "success");
+      const apiKey = getActiveApiKey(AQ.Ab8RN6JE69m-6HKPzyTb4R__aTs7f-ulUDsKCAFM_H3UT6wMHg);
       });
 
       document.getElementById("confirmOkBtn").addEventListener("click", () => {
