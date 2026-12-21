@@ -4,39 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý &amp; Tính Cận Date (%)</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS (xlsx) để đọc file Excel (.xlsx, .xls) và CSV trực tiếp trên trình duyệt -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
 
-    <!-- Header -->
     <header class="bg-white border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -46,7 +29,9 @@
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">Quản Lý &amp; Tính Cận Date (%)</h1>
-                        <p class="text-[11px] text-slate-500 leading-tight hidden sm:block">Công thức: (1 - ((Ngày KT - NSX) + Ngày cộng) / HSD) × 100</p>
+                        <p class="text-[11px] text-slate-500 leading-tight hidden sm:block">
+                            Công thức: (1 - ((Ngày KT - NSX) + Ngày cộng) / HSD) × 100 • <span id="saveStatusText" class="text-emerald-700 font-medium">Đang tải...</span>
+                        </p>
                     </div>
                 </div>
 
@@ -71,176 +56,132 @@
     </header>
 
     <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
-
-        <!-- Toast -->
         <div id="toastBanner" class="hidden fixed bottom-4 right-4 z-50 max-w-sm rounded-xl shadow-lg border px-4 py-3 text-sm font-medium flex items-center gap-2.5 transition-all"></div>
 
-        <!-- Summary Stat Cards -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs font-medium text-slate-500">Tổng số lô</p>
                     <p id="statTotal" class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">0</p>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-                    <i class="fa-solid fa-boxes-stacked"></i>
-                </div>
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-boxes-stacked"></i></div>
             </div>
             <div class="bg-white rounded-2xl border border-rose-200 p-3.5 shadow-sm flex items-center justify-between cursor-pointer hover:bg-rose-50/40 transition" onclick="quickFilterStatus('danger')">
                 <div>
                     <p class="text-xs font-medium text-rose-600">Nguy cấp (&lt; 40%)</p>
                     <p id="statDanger" class="text-xl sm:text-2xl font-bold text-rose-700 mt-0.5">0</p>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
             </div>
             <div class="bg-white rounded-2xl border border-amber-200 p-3.5 shadow-sm flex items-center justify-between cursor-pointer hover:bg-amber-50/40 transition" onclick="quickFilterStatus('warning')">
                 <div>
                     <p class="text-xs font-medium text-amber-600">Cần chú ý (40% - 70%)</p>
                     <p id="statWarning" class="text-xl sm:text-2xl font-bold text-amber-700 mt-0.5">0</p>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                    <i class="fa-solid fa-clock"></i>
-                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
             </div>
             <div class="bg-white rounded-2xl border border-emerald-200 p-3.5 shadow-sm flex items-center justify-between cursor-pointer hover:bg-emerald-50/40 transition" onclick="quickFilterStatus('safe')">
                 <div>
                     <p class="text-xs font-medium text-emerald-600">An toàn (&gt; 70%)</p>
                     <p id="statSafe" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5">0</p>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></div>
             </div>
         </section>
 
-        <!-- Navigation Tabs -->
         <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
             <button id="tabBtnInput" onclick="switchTab('input')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow-sm">
-                <i class="fa-solid fa-camera"></i>
-                <span>Quét ảnh &amp; Nhập liệu</span>
+                <i class="fa-solid fa-camera"></i><span>Quét ảnh &amp; Nhập liệu</span>
             </button>
             <button id="tabBtnResults" onclick="switchTab('results')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
-                <i class="fa-solid fa-table-list"></i>
-                <span>Bảng Kết Quả</span>
+                <i class="fa-solid fa-table-list"></i><span>Bảng Kết Quả</span>
                 <span id="badgeResultsCount" class="ml-0.5 px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
             </button>
             <button id="tabBtnCatalog" onclick="switchTab('catalog')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
-                <i class="fa-solid fa-database"></i>
-                <span>Danh mục HSD (Ds.csv)</span>
+                <i class="fa-solid fa-database"></i><span>Danh mục HSD (Ds.csv)</span>
                 <span id="badgeCatalogCount" class="ml-0.5 px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
             </button>
         </div>
 
-        <!-- TAB 1: QUÉT ẢNH & NHẬP LIỆU -->
+        <!-- TAB 1 -->
         <section id="tabInput" class="space-y-4">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <!-- AI Image Scanner -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col">
-                    <div class="flex items-start justify-between gap-2 mb-3">
-                        <div>
-                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                                <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i>
-                                Quét ảnh giấy kiểm kê bằng AI
-                            </h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Tải 1 hoặc nhiều ảnh (JPG/PNG) để tự động đọc tên sản phẩm và NSX theo đúng thứ tự trên giấy.</p>
-                        </div>
+                    <div class="mb-3">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i>Quét ảnh giấy kiểm kê bằng AI
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tải 1 hoặc nhiều ảnh (JPG/PNG) để tự động đọc tên sản phẩm và NSX theo đúng thứ tự trên giấy.</p>
                     </div>
-
                     <label for="imageUploadInput" id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/40 rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 flex-1 min-h-[170px]">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl"><i class="fa-solid fa-cloud-arrow-up"></i></div>
                         <p class="text-sm font-semibold text-slate-700">Bấm để chọn ảnh hoặc kéo thả vào đây</p>
                         <p class="text-xs text-slate-500">Hỗ trợ chọn nhiều ảnh cùng lúc • Giữ nguyên thứ tự trên ảnh</p>
                         <input type="file" id="imageUploadInput" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)">
                     </label>
-
                     <div id="scanStatusBox" class="hidden mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span id="scanStatusText" class="font-medium text-slate-700 flex items-center gap-2">
-                                <i class="fa-solid fa-spinner fa-spin text-emerald-600"></i>
-                                Đang xử lý...
-                            </span>
+                            <span id="scanStatusText" class="font-medium text-slate-700 flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-emerald-600"></i>Đang xử lý...</span>
                             <span id="scanProgressText" class="font-bold text-emerald-700">0/0</span>
                         </div>
                         <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                             <div id="scanProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
-
                     <div id="scanErrorBox" class="hidden mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"></div>
                 </div>
 
-                <!-- Manual Input Card -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
                     <div class="mb-3">
                         <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-pen-to-square text-emerald-600"></i>
-                            Nhập tay sản phẩm
+                            <i class="fa-solid fa-pen-to-square text-emerald-600"></i>Nhập tay sản phẩm
                         </h2>
                         <p class="text-xs text-slate-500 mt-0.5">Gõ tên sản phẩm (có dấu hoặc không dấu) để tự động gợi ý và điền số ngày HSD.</p>
                     </div>
-
                     <form id="manualForm" onsubmit="handleManualAdd(event)" class="space-y-3" autocomplete="off">
                         <div class="relative">
                             <label for="manualName" class="block text-xs font-semibold text-slate-700 mb-1">Tên sản phẩm <span class="text-rose-500">*</span></label>
                             <div class="relative">
-                                <input type="text" id="manualName" placeholder="Ví dụ: Bơ tỏi, bo toi, Cánh gà..." required
-                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
-                                <button type="button" id="clearManualNameBtn" onclick="clearManualName()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
-                                    <i class="fa-solid fa-xmark text-xs"></i>
-                                </button>
+                                <input type="text" id="manualName" placeholder="Ví dụ: Bơ tỏi, bo toi, Cánh gà..." required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                                <button type="button" id="clearManualNameBtn" onclick="clearManualName()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xs"></i></button>
                             </div>
                             <div id="manualAutocompleteList" class="hidden absolute z-40 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg divide-y divide-slate-100"></div>
                         </div>
-
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label for="manualNsx" class="block text-xs font-semibold text-slate-700 mb-1">NSX (ngày/tháng) <span class="text-rose-500">*</span></label>
-                                <input type="text" id="manualNsx" placeholder="VD: 18/11 hoặc 26/10" required
-                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                                <input type="text" id="manualNsx" placeholder="VD: 18/11 hoặc 26/10" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
                             </div>
                             <div>
                                 <label for="manualHsd" class="block text-xs font-semibold text-slate-700 mb-1">HSD (ngày) <span class="text-rose-500">*</span></label>
-                                <input type="number" id="manualHsd" min="1" placeholder="VD: 55, 90, 120" required
-                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                                <input type="number" id="manualHsd" min="1" placeholder="VD: 55, 90, 120" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
                             </div>
                         </div>
-
                         <div>
                             <label for="manualSource" class="block text-xs font-semibold text-slate-700 mb-1">Ảnh / Trang nguồn</label>
-                            <input type="text" id="manualSource" value="Nhập tay" placeholder="Nhập tay hoặc tên trang"
-                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                            <input type="text" id="manualSource" value="Nhập tay" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
                         </div>
-
                         <div class="flex items-center gap-2 pt-1">
                             <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-plus"></i>
-                                Thêm &amp; Tính Cận Date %
+                                <i class="fa-solid fa-plus"></i>Thêm &amp; Tính Cận Date %
                             </button>
-                            <button type="button" onclick="resetManualForm()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition">
-                                Làm mới
-                            </button>
+                            <button type="button" onclick="resetManualForm()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition">Làm mới</button>
                         </div>
                     </form>
                 </div>
             </div>
 
-            <!-- Live Manual-Only Results Table -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
                     <div>
                         <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-bolt text-amber-500"></i>
-                            Kết quả nhập tay (trực tiếp)
+                            <i class="fa-solid fa-bolt text-amber-500"></i>Kết quả nhập tay (trực tiếp)
                             <span id="manualTableCount" class="px-2 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-700 font-bold">0</span>
                         </h3>
-                        <p class="text-xs text-slate-500">Chỉ hiển thị các sản phẩm bạn nhập tay tại đây — tự động đồng bộ sang Bảng Kết Quả.</p>
+                        <p class="text-xs text-slate-500">Tự động lưu vào IndexedDB &amp; localStorage — mở lại vẫn giữ nguyên.</p>
                     </div>
                     <button type="button" onclick="clearManualItems()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200 transition">
-                        <i class="fa-regular fa-trash-can mr-1"></i> Xóa hết mục nhập tay
+                        <i class="fa-regular fa-trash-can mr-1"></i>Xóa hết mục nhập tay
                     </button>
                 </div>
                 <div class="overflow-x-auto">
@@ -262,27 +203,21 @@
             </div>
         </section>
 
-        <!-- TAB 2: BẢNG KẾT QUẢ -->
+        <!-- TAB 2 -->
         <section id="tabResults" class="hidden space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                     <div class="relative lg:col-span-2">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Tìm theo tên sản phẩm, NSX..."
-                            class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Tìm theo tên sản phẩm, NSX..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
-
-                    <select id="filterSource" onchange="handleSourceFilterChange()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <option value="all">Tất cả ảnh / trang</option>
-                    </select>
-
+                    <select id="filterSource" onchange="handleSourceFilterChange()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"><option value="all">Tất cả ảnh / trang</option></select>
                     <select id="filterStatus" onchange="renderTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         <option value="all">Tất cả trạng thái</option>
                         <option value="danger">Nguy cấp (&lt; 40%)</option>
                         <option value="warning">Cần chú ý (40% - 70%)</option>
                         <option value="safe">An toàn (&gt; 70%)</option>
                     </select>
-
                     <select id="sortSelect" onchange="renderTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         <option value="pct-asc">Cận date % thấp nhất trước</option>
                         <option value="pct-desc">Cận date % cao nhất trước</option>
@@ -291,28 +226,13 @@
                         <option value="name-asc">Tên sản phẩm (A - Z)</option>
                     </select>
                 </div>
-
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                    <div class="text-xs text-slate-500">
-                        Đang hiển thị <strong id="filteredCount" class="text-slate-800">0</strong> dòng
-                        <span id="activeSourceNote" class="hidden ml-1.5 text-emerald-700 font-medium"></span>
-                    </div>
+                    <div class="text-xs text-slate-500">Đang hiển thị <strong id="filteredCount" class="text-slate-800">0</strong> dòng <span id="activeSourceNote" class="hidden ml-1.5 text-emerald-700 font-medium"></span></div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button id="deleteSourceBtn" onclick="deleteSelectedSource()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-trash-can"></i>
-                            <span id="deleteSourceBtnText">Xóa ảnh đang lọc</span>
-                        </button>
-                        <button onclick="exportCSV()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-excel"></i>
-                            Xuất CSV (Excel)
-                        </button>
-                        <button onclick="resetSampleData()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate-left"></i>
-                            Nạp lại dữ liệu mẫu
-                        </button>
-                        <button onclick="clearAllItems()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 transition">
-                            Xóa tất cả
-                        </button>
+                        <button id="deleteSourceBtn" onclick="deleteSelectedSource()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5"><i class="fa-solid fa-trash-can"></i><span id="deleteSourceBtnText">Xóa ảnh đang lọc</span></button>
+                        <button onclick="exportCSV()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i>Xuất CSV (Excel)</button>
+                        <button onclick="resetSampleData()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5"><i class="fa-solid fa-rotate-left"></i>Nạp lại dữ liệu mẫu</button>
+                        <button onclick="clearAllItems()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 transition">Xóa tất cả</button>
                     </div>
                 </div>
             </div>
@@ -338,30 +258,19 @@
             </div>
         </section>
 
-        <!-- TAB 3: DANH MỤC HSD -->
+        <!-- TAB 3 -->
         <section id="tabCatalog" class="hidden space-y-4">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-folder-plus text-emerald-600"></i>
-                            Thêm / Nhập danh sách sản phẩm
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Tự động cập nhật vào gợi ý nhập tay, quét ảnh AI và lưu trong trình duyệt.</p>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-folder-plus text-emerald-600"></i>Thêm / Nhập danh sách sản phẩm</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tự động lưu HSD &amp; dữ liệu tính vào trình duyệt.</p>
                     </div>
-
                     <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-semibold">
-                        <button type="button" id="catModeBtnSingle" onclick="switchCatalogMode('single')" class="py-1.5 px-1.5 rounded-lg bg-white text-emerald-700 shadow-sm transition">
-                            Thêm lẻ
-                        </button>
-                        <button type="button" id="catModeBtnPaste" onclick="switchCatalogMode('paste')" class="py-1.5 px-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
-                            Dán DS
-                        </button>
-                        <button type="button" id="catModeBtnExcel" onclick="switchCatalogMode('excel')" class="py-1.5 px-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
-                            Excel / CSV
-                        </button>
+                        <button type="button" id="catModeBtnSingle" onclick="switchCatalogMode('single')" class="py-1.5 px-1.5 rounded-lg bg-white text-emerald-700 shadow-sm transition">Thêm lẻ</button>
+                        <button type="button" id="catModeBtnPaste" onclick="switchCatalogMode('paste')" class="py-1.5 px-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Dán DS</button>
+                        <button type="button" id="catModeBtnExcel" onclick="switchCatalogMode('excel')" class="py-1.5 px-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Excel / CSV</button>
                     </div>
-
                     <form id="catModeSingle" onsubmit="handleAddCatalog(event)" class="space-y-3">
                         <div>
                             <label for="catName" class="block text-xs font-semibold text-slate-700 mb-1">Tên sản phẩm</label>
@@ -371,55 +280,48 @@
                             <label for="catHsd" class="block text-xs font-semibold text-slate-700 mb-1">Hạn sử dụng (ngày)</label>
                             <input type="number" id="catHsd" required min="1" placeholder="VD: 120" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
                         </div>
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition">
-                            <i class="fa-solid fa-plus mr-1"></i> Thêm vào danh mục
-                        </button>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition"><i class="fa-solid fa-plus mr-1"></i>Thêm vào danh mục</button>
                     </form>
-
                     <div id="catModePaste" class="hidden space-y-2.5">
                         <div>
                             <label for="catPasteArea" class="block text-xs font-semibold text-slate-700 mb-1">Dán nhiều dòng (Tên, HSD)</label>
-                            <textarea id="catPasteArea" rows="6" placeholder="Ví dụ:&#10;Bơ tỏi, 120&#10;Cánh gà - 35&#10;Nem 100; 55&#10;Ham&#9;90"
-                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-mono"></textarea>
-                            <p class="text-[11px] text-slate-500 mt-1">Hỗ trợ dấu phẩy (<code>,</code>), chấm phẩy (<code>;</code>), tab, hoặc gạch ngang (<code>-</code>).</p>
+                            <textarea id="catPasteArea" rows="6" placeholder="Bơ tỏi, 120&#10;Cánh gà - 35&#10;Nem 100; 55" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white font-mono"></textarea>
                         </div>
-                        <button type="button" onclick="handleBulkPasteCatalog()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-list-check"></i> Nhập danh sách
-                        </button>
+                        <button type="button" onclick="handleBulkPasteCatalog()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-list-check"></i>Nhập danh sách</button>
                     </div>
-
                     <div id="catModeExcel" class="hidden space-y-2.5">
                         <label for="csvImportInput" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/40 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1.5">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
-                                <i class="fa-solid fa-file-excel"></i>
-                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-file-excel"></i></div>
                             <p class="text-xs font-semibold text-slate-700">Bấm để chọn file .xlsx, .xls hoặc .csv</p>
-                            <p class="text-[11px] text-slate-500">Tự nhận diện cột Tên sản phẩm &amp; HSD (ngày)</p>
                             <input type="file" id="csvImportInput" accept=".xlsx,.xls,.csv,.txt" onchange="handleImportCatalogFile(event)" class="hidden">
                         </label>
-                        <button type="button" onclick="downloadSampleCatalogCSV()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-download"></i> Tải file mẫu (.csv)
-                        </button>
+                        <button type="button" onclick="downloadSampleCatalogCSV()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-download"></i>Tải file mẫu (.csv)</button>
                     </div>
 
                     <div id="catImportSummary" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 font-medium"></div>
 
-                    <div class="pt-3 border-t border-slate-200 flex items-center gap-2">
-                        <button type="button" onclick="resetCatalogData()" class="flex-1 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-rotate-left"></i> Khôi phục mặc định
-                        </button>
-                        <button type="button" onclick="clearAllCatalogData()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 py-2 px-3 rounded-xl transition">
-                            Xóa hết
-                        </button>
+                    <!-- Backup / Restore JSON -->
+                    <div class="pt-3 border-t border-slate-200 space-y-2">
+                        <p class="text-[11px] font-semibold text-slate-600">Sao lưu toàn bộ (HSD + Dữ liệu tính)</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="exportBackupJSON()" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-file-export"></i> Xuất JSON
+                            </button>
+                            <label class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-file-import"></i> Nhập JSON
+                                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="resetCatalogData()" class="flex-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 py-2 px-2.5 rounded-xl transition flex items-center justify-center gap-1"><i class="fa-solid fa-rotate-left"></i>Khôi phục HSD</button>
+                            <button type="button" onclick="clearAllCatalogData()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 py-2 px-3 rounded-xl transition">Xóa hết</button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
-                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                            Danh sách HSD hiện có
-                            <span id="catalogHeaderCount" class="px-2 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-700 font-bold">0</span>
-                        </h3>
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">Danh sách HSD hiện có <span id="catalogHeaderCount" class="px-2 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-700 font-bold">0</span></h3>
                         <input type="text" id="catalogSearchInput" oninput="renderCatalog()" placeholder="Tìm trong danh mục..." class="w-48 sm:w-64 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <div class="overflow-y-auto max-h-[540px]">
@@ -445,11 +347,9 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-slate-900">Cấu hình Gemini API Key</h3>
-                <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p class="text-xs text-slate-500">Key chỉ được lưu cục bộ trong <code>localStorage</code> của trình duyệt để quét ảnh OCR.</p>
+            <p class="text-xs text-slate-500">Key lưu cục bộ trong trình duyệt để quét ảnh OCR.</p>
             <input type="password" id="geminiApiKeyInput" placeholder="AIza..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <div class="flex items-center justify-end gap-2">
                 <button type="button" onclick="clearApiKey()" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl">Xóa key</button>
@@ -461,7 +361,13 @@
     <script>
         const STORAGE_ITEMS_KEY = 'cd_items_v2';
         const STORAGE_CATALOG_KEY = 'cd_catalog_v2';
+        const STORAGE_CONFIG_KEY = 'cd_config_v1';
+        const STORAGE_HAS_SAVED_ITEMS_KEY = 'cd_has_saved_items_v1';
+        const STORAGE_HAS_SAVED_CATALOG_KEY = 'cd_has_saved_catalog_v1';
         const STORAGE_API_KEY = 'cd_gemini_key_v1';
+
+        const DB_NAME = 'can_date_db_v1';
+        const DB_STORE = 'snapshots';
 
         const DANGER_THRESHOLD = 40;
         const WARNING_THRESHOLD = 70;
@@ -488,24 +394,8 @@
         const DEFAULT_ITEMS = [
             { id: 's1-1', name: 'Bơ tỏi', nsx: '26/10', hsd: 120, source: 'Trang 1', orderIndex: 1, isManual: false },
             { id: 's1-2', name: 'Chân thảo mộc', nsx: '7/11', hsd: 120, source: 'Trang 1', orderIndex: 2, isManual: false },
-            { id: 's1-3', name: 'Chân thảo mộc', nsx: '13/11', hsd: 120, source: 'Trang 1', orderIndex: 3, isManual: false },
-            { id: 's1-4', name: 'XXTT phomai', nsx: '13/11', hsd: 90, source: 'Trang 1', orderIndex: 4, isManual: false },
-            { id: 's1-5', name: 'XXTT phomai', nsx: '7/11', hsd: 90, source: 'Trang 1', orderIndex: 5, isManual: false },
-            { id: 's1-6', name: 'Ham', nsx: '14/11', hsd: 90, source: 'Trang 1', orderIndex: 6, isManual: false },
-            { id: 's1-7', name: 'Ham', nsx: '19/11', hsd: 90, source: 'Trang 1', orderIndex: 7, isManual: false },
-            { id: 's1-8', name: 'XXTT tiêu xanh', nsx: '17/9', hsd: 120, source: 'Trang 1', orderIndex: 8, isManual: false },
-            { id: 's1-9', name: 'Snack 3 vị', nsx: '18/11', hsd: 90, source: 'Trang 1', orderIndex: 9, isManual: false },
-            { id: 's1-10', name: 'Kem nấm', nsx: '9/11', hsd: 120, source: 'Trang 1', orderIndex: 10, isManual: false },
-            { id: 's1-11', name: 'Chân 5 vị', nsx: '28/10', hsd: 120, source: 'Trang 1', orderIndex: 11, isManual: false },
-            { id: 's1-12', name: 'Gold A', nsx: '7/11', hsd: 120, source: 'Trang 1', orderIndex: 12, isManual: false },
             { id: 's2-1', name: 'Cánh gà', nsx: '20/11', hsd: 35, source: 'Trang 2', orderIndex: 1, isManual: false },
-            { id: 's2-2', name: 'XK phomai 250', nsx: '6/11', hsd: 55, source: 'Trang 2', orderIndex: 2, isManual: false },
-            { id: 's2-3', name: 'Bbao Bò phomai 520', nsx: '8/12', hsd: 30, source: 'Trang 2', orderIndex: 3, isManual: false },
-            { id: 's2-4', name: 'V10 Tay', nsx: '2/12', hsd: 55, source: 'Trang 2', orderIndex: 4, isManual: false },
-            { id: 's2-5', name: 'V10 Tay', nsx: '3/12', hsd: 55, source: 'Trang 2', orderIndex: 5, isManual: false },
-            { id: 's3-1', name: 'IR Dồi Sụn', nsx: '4/12', hsd: 35, source: 'Trang 3', orderIndex: 1, isManual: false },
-            { id: 's3-2', name: 'Bò khoanh', nsx: '18/11', hsd: 40, source: 'Trang 3', orderIndex: 2, isManual: false },
-            { id: 's3-3', name: 'Pháp 110', nsx: '2/12', hsd: 45, source: 'Trang 3', orderIndex: 3, isManual: false }
+            { id: 's3-1', name: 'IR Dồi Sụn', nsx: '4/12', hsd: 35, source: 'Trang 3', orderIndex: 1, isManual: false }
         ];
 
         let catalog = [];
@@ -513,27 +403,18 @@
         let activeAutocompleteIndex = -1;
         let currentFilteredSuggestions = [];
 
-        function cloneDefault(arr) {
-            return arr.map(x => ({ ...x }));
-        }
-
+        function cloneDefault(arr) { return arr.map(x => ({ ...x })); }
         function normalizeText(str) {
-            return String(str || '')
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .replace(/Đ/g, 'D')
-                .toLowerCase()
-                .trim();
+            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
         }
-
         function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function setSaveStatus(text, isError = false) {
+            const el = document.getElementById('saveStatusText');
+            if (!el) return;
+            el.textContent = text;
+            el.className = isError ? 'text-rose-600 font-semibold' : 'text-emerald-700 font-medium';
         }
 
         function showToast(message, type = 'success') {
@@ -544,11 +425,7 @@
                 error: 'bg-rose-50 border-rose-200 text-rose-800',
                 info: 'bg-slate-50 border-slate-200 text-slate-800'
             };
-            const icons = {
-                success: 'fa-circle-check text-emerald-600',
-                error: 'fa-circle-exclamation text-rose-600',
-                info: 'fa-circle-info text-slate-600'
-            };
+            const icons = { success: 'fa-circle-check text-emerald-600', error: 'fa-circle-exclamation text-rose-600', info: 'fa-circle-info text-slate-600' };
             toast.className = `fixed bottom-4 right-4 z-50 max-w-sm rounded-xl shadow-lg border px-4 py-3 text-sm font-medium flex items-center gap-2.5 ${styles[type] || styles.info}`;
             toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
             toast.classList.remove('hidden');
@@ -556,39 +433,151 @@
             window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
-        function saveState() {
+        // IndexedDB helper
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function idbGet(key) {
+            try {
+                const db = await openDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(DB_STORE, 'readonly');
+                    const req = tx.objectStore(DB_STORE).get(key);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch { return undefined; }
+        }
+
+        async function idbSet(key, value) {
+            try {
+                const db = await openDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(DB_STORE, 'readwrite');
+                    tx.objectStore(DB_STORE).put(value, key);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+                return true;
+            } catch { return false; }
+        }
+
+        function getConfigFromUI() {
+            return {
+                checkDate: document.getElementById('checkDateInput').value || '2026-12-20',
+                extraDays: document.getElementById('extraDaysInput').value || '2'
+            };
+        }
+
+        async function saveState() {
+            const payload = {
+                items,
+                catalog,
+                config: getConfigFromUI(),
+                updatedAt: new Date().toISOString()
+            };
+            let lsOk = true;
             try {
                 localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
                 localStorage.setItem(STORAGE_CATALOG_KEY, JSON.stringify(catalog));
-            } catch (e) {
-                showToast('Không thể lưu dữ liệu vào bộ nhớ trình duyệt.', 'error');
-            }
+                localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(payload.config));
+                localStorage.setItem(STORAGE_HAS_SAVED_ITEMS_KEY, '1');
+                localStorage.setItem(STORAGE_HAS_SAVED_CATALOG_KEY, '1');
+            } catch { lsOk = false; }
+
+            const idbOk = await idbSet('state', payload);
+            const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (lsOk || idbOk) setSaveStatus(`Đã lưu (${timeStr})`, false);
+            else setSaveStatus('Lỗi lưu bộ nhớ trình duyệt', true);
         }
 
-        function loadState() {
+        async function loadState() {
+            let lsItems = null, lsCatalog = null, lsConfig = null;
+            let hasSavedItems = false, hasSavedCatalog = false;
             try {
-                const savedCatalog = JSON.parse(localStorage.getItem(STORAGE_CATALOG_KEY) || 'null');
-                catalog = Array.isArray(savedCatalog) ? savedCatalog : cloneDefault(DEFAULT_CATALOG);
-            } catch {
-                catalog = cloneDefault(DEFAULT_CATALOG);
-            }
-            try {
-                const savedItems = JSON.parse(localStorage.getItem(STORAGE_ITEMS_KEY) || 'null');
-                items = Array.isArray(savedItems) ? savedItems : cloneDefault(DEFAULT_ITEMS);
-            } catch {
-                items = cloneDefault(DEFAULT_ITEMS);
-            }
+                hasSavedItems = localStorage.getItem(STORAGE_HAS_SAVED_ITEMS_KEY) === '1';
+                hasSavedCatalog = localStorage.getItem(STORAGE_HAS_SAVED_CATALOG_KEY) === '1';
+                lsItems = JSON.parse(localStorage.getItem(STORAGE_ITEMS_KEY) || 'null');
+                lsCatalog = JSON.parse(localStorage.getItem(STORAGE_CATALOG_KEY) || 'null');
+                lsConfig = JSON.parse(localStorage.getItem(STORAGE_CONFIG_KEY) || 'null');
+            } catch {}
+
+            const idbState = await idbGet('state');
+
+            // Chọn nguồn mới nhất nếu cả 2 đều có
+            const idbTime = idbState?.updatedAt ? Date.parse(idbState.updatedAt) : 0;
+            const useIdb = Boolean(idbState && (!hasSavedItems || idbTime > 0));
+
+            if (Array.isArray(lsCatalog) && hasSavedCatalog) catalog = lsCatalog;
+            else if (useIdb && Array.isArray(idbState.catalog)) catalog = idbState.catalog;
+            else catalog = cloneDefault(DEFAULT_CATALOG);
+
+            if (Array.isArray(lsItems) && hasSavedItems) items = lsItems;
+            else if (useIdb && Array.isArray(idbState.items)) items = idbState.items;
+            else items = cloneDefault(DEFAULT_ITEMS);
+
+            const cfg = lsConfig || idbState?.config;
+            if (cfg?.checkDate) document.getElementById('checkDateInput').value = cfg.checkDate;
+            if (cfg?.extraDays !== undefined) document.getElementById('extraDaysInput').value = cfg.extraDays;
+
+            // Đồng bộ ngược nếu 1 bên bị thiếu
+            await saveState();
+        }
+
+        function exportBackupJSON() {
+            const data = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                config: getConfigFromUI(),
+                catalog,
+                items
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_hsd_candate_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file sao lưu JSON.', 'success');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(String(e.target.result || '{}'));
+                    if (Array.isArray(data.catalog)) catalog = data.catalog;
+                    if (Array.isArray(data.items)) items = data.items;
+                    if (data.config?.checkDate) document.getElementById('checkDateInput').value = data.config.checkDate;
+                    if (data.config?.extraDays !== undefined) document.getElementById('extraDaysInput').value = data.config.extraDays;
+                    await saveState();
+                    updateAllViews();
+                    showToast('Đã khôi phục dữ liệu từ file JSON.', 'success');
+                } catch (err) {
+                    showToast('File JSON không hợp lệ: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
         }
 
         // API Key helpers
-        function getApiKey() {
-            try {
-                return (localStorage.getItem(STORAGE_API_KEY) || '').trim();
-            } catch {
-                return '';
-            }
-        }
-
+        function getApiKey() { try { return (localStorage.getItem(STORAGE_API_KEY) || '').trim(); } catch { return ''; } }
         function updateApiKeyLabel() {
             const label = document.getElementById('apiKeyStatusLabel');
             if (!label) return;
@@ -596,31 +585,15 @@
             label.textContent = hasKey ? 'Key: OK' : 'API Key';
             label.className = hasKey ? 'text-emerald-700 font-semibold' : '';
         }
-
-        function openApiKeyModal() {
-            document.getElementById('geminiApiKeyInput').value = getApiKey();
-            document.getElementById('apiKeyModal').classList.remove('hidden');
-        }
-
-        function closeApiKeyModal() {
-            document.getElementById('apiKeyModal').classList.add('hidden');
-        }
-
+        function openApiKeyModal() { document.getElementById('geminiApiKeyInput').value = getApiKey(); document.getElementById('apiKeyModal').classList.remove('hidden'); }
+        function closeApiKeyModal() { document.getElementById('apiKeyModal').classList.add('hidden'); }
         function saveApiKey() {
             const val = document.getElementById('geminiApiKeyInput').value.trim();
-            try {
-                if (val) localStorage.setItem(STORAGE_API_KEY, val);
-                else localStorage.removeItem(STORAGE_API_KEY);
-            } catch {}
-            updateApiKeyLabel();
-            closeApiKeyModal();
+            try { if (val) localStorage.setItem(STORAGE_API_KEY, val); else localStorage.removeItem(STORAGE_API_KEY); } catch {}
+            updateApiKeyLabel(); closeApiKeyModal();
             showToast(val ? 'Đã lưu Gemini API Key.' : 'Đã xóa Gemini API Key.', 'info');
         }
-
-        function clearApiKey() {
-            document.getElementById('geminiApiKeyInput').value = '';
-            saveApiKey();
-        }
+        function clearApiKey() { document.getElementById('geminiApiKeyInput').value = ''; saveApiKey(); }
 
         // Date & formula
         function getCheckDate() {
@@ -629,194 +602,88 @@
             const [y, m, d] = val.split('-').map(Number);
             return new Date(y, m - 1, d);
         }
-
-        function getExtraDays() {
-            const val = parseFloat(document.getElementById('extraDaysInput').value);
-            return isNaN(val) ? 2 : val;
-        }
-
-        function isValidCalendarDate(year, month, day) {
-            const dt = new Date(year, month - 1, day);
-            return dt.getFullYear() === year && dt.getMonth() === month - 1 && dt.getDate() === day;
-        }
-
+        function getExtraDays() { const v = parseFloat(document.getElementById('extraDaysInput').value); return isNaN(v) ? 2 : v; }
+        function isValidCalendarDate(y, m, d) { const dt = new Date(y, m - 1, d); return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d; }
         function parseNsxDate(nsxStr) {
             if (!nsxStr) return null;
-            const cleaned = String(nsxStr).trim().replace(/-/g, '/');
-            const parts = cleaned.split('/').map(p => parseInt(p.trim(), 10));
+            const parts = String(nsxStr).trim().replace(/-/g, '/').split('/').map(p => parseInt(p.trim(), 10));
             if (parts.length < 2 || parts.some(isNaN)) return null;
-
-            const day = parts[0];
-            const month = parts[1];
-            const checkDate = getCheckDate();
+            const day = parts[0], month = parts[1], checkDate = getCheckDate();
             let year = parts.length >= 3 && parts[2] > 0 ? parts[2] : checkDate.getFullYear();
             if (year < 100) year += 2000;
-
             if (!isValidCalendarDate(year, month, day)) return null;
             let parsed = new Date(year, month - 1, day);
-
             if (parts.length < 3 && parsed > checkDate) {
-                const prevYear = year - 1;
-                if (!isValidCalendarDate(prevYear, month, day)) return null;
-                parsed = new Date(prevYear, month - 1, day);
+                if (!isValidCalendarDate(year - 1, month, day)) return null;
+                parsed = new Date(year - 1, month - 1, day);
             }
             return parsed;
         }
-
         function calculatePercent(nsxStr, hsd) {
-            const mfgDate = parseNsxDate(nsxStr);
-            const hsdNum = parseFloat(hsd);
-            if (!mfgDate || isNaN(hsdNum) || hsdNum <= 0) return null;
-
-            const checkDate = getCheckDate();
-            const extraDays = getExtraDays();
-            const msPerDay = 1000 * 60 * 60 * 24;
-            const diffDays = Math.round((checkDate - mfgDate) / msPerDay);
-            return (1 - ((diffDays + extraDays) / hsdNum)) * 100;
+            const mfg = parseNsxDate(nsxStr), hsdNum = parseFloat(hsd);
+            if (!mfg || isNaN(hsdNum) || hsdNum <= 0) return null;
+            const diffDays = Math.round((getCheckDate() - mfg) / 86400000);
+            return (1 - ((diffDays + getExtraDays()) / hsdNum)) * 100;
         }
-
         function getStatusBadge(pct) {
-            if (pct === null || isNaN(pct)) {
-                return { key: 'unknown', label: 'Chưa tính', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200' };
-            }
-            if (pct < DANGER_THRESHOLD) {
-                return { key: 'danger', label: 'Nguy cấp (< 40%)', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' };
-            }
-            if (pct <= WARNING_THRESHOLD) {
-                return { key: 'warning', label: 'Cần chú ý (40% - 70%)', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
-            }
+            if (pct === null || isNaN(pct)) return { key: 'unknown', label: 'Chưa tính', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200' };
+            if (pct < DANGER_THRESHOLD) return { key: 'danger', label: 'Nguy cấp (< 40%)', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' };
+            if (pct <= WARNING_THRESHOLD) return { key: 'warning', label: 'Cần chú ý (40% - 70%)', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
             return { key: 'safe', label: 'An toàn (> 70%)', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
         }
-
-        function findHsdFromCatalog(productName) {
-            const normTarget = normalizeText(productName);
-            if (!normTarget) return '';
-            const exact = catalog.find(c => normalizeText(c.name) === normTarget);
-            if (exact) return exact.hsd;
-            const partial = catalog.find(c => normTarget.includes(normalizeText(c.name)) || normalizeText(c.name).includes(normTarget));
-            return partial ? partial.hsd : '';
+        function findHsdFromCatalog(name) {
+            const t = normalizeText(name);
+            if (!t) return '';
+            return (catalog.find(c => normalizeText(c.name) === t) || catalog.find(c => t.includes(normalizeText(c.name)) || normalizeText(c.name).includes(t)))?.hsd || '';
         }
 
         function switchTab(tab) {
-            const tabs = {
-                input: { sec: 'tabInput', btn: 'tabBtnInput' },
-                results: { sec: 'tabResults', btn: 'tabBtnResults' },
-                catalog: { sec: 'tabCatalog', btn: 'tabBtnCatalog' }
-            };
-            Object.entries(tabs).forEach(([key, cfg]) => {
-                const secEl = document.getElementById(cfg.sec);
-                const btnEl = document.getElementById(cfg.btn);
-                if (key === tab) {
-                    secEl.classList.remove('hidden');
-                    btnEl.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
-                    btnEl.classList.remove('text-slate-600', 'hover:bg-slate-100');
-                } else {
-                    secEl.classList.add('hidden');
-                    btnEl.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
-                    btnEl.classList.add('text-slate-600', 'hover:bg-slate-100');
-                }
+            const tabs = { input: ['tabInput', 'tabBtnInput'], results: ['tabResults', 'tabBtnResults'], catalog: ['tabCatalog', 'tabBtnCatalog'] };
+            Object.entries(tabs).forEach(([k, [sId, bId]]) => {
+                const s = document.getElementById(sId), b = document.getElementById(bId);
+                const active = k === tab;
+                s.classList.toggle('hidden', !active);
+                b.classList.toggle('bg-emerald-600', active); b.classList.toggle('text-white', active); b.classList.toggle('shadow-sm', active);
+                b.classList.toggle('text-slate-600', !active); b.classList.toggle('hover:bg-slate-100', !active);
             });
             updateAllViews();
         }
+        function quickFilterStatus(key) { switchTab('results'); document.getElementById('filterStatus').value = key; renderTable(); }
 
-        function quickFilterStatus(statusKey) {
-            switchTab('results');
-            document.getElementById('filterStatus').value = statusKey;
-            renderTable();
-        }
-
-        // Autocomplete
+        // Autocomplete & manual add
         function setupManualAutocomplete() {
-            const input = document.getElementById('manualName');
-            const list = document.getElementById('manualAutocompleteList');
-            const clearBtn = document.getElementById('clearManualNameBtn');
-
+            const input = document.getElementById('manualName'), list = document.getElementById('manualAutocompleteList'), clearBtn = document.getElementById('clearManualNameBtn');
             input.addEventListener('input', () => {
-                const val = input.value;
-                clearBtn.classList.toggle('hidden', !val);
-                if (val.trim().length > 0) renderAutocompleteSuggestions(val);
-                else hideAutocomplete();
-
-                const exact = catalog.find(c => normalizeText(c.name) === normalizeText(val));
+                clearBtn.classList.toggle('hidden', !input.value);
+                if (input.value.trim()) renderAutocompleteSuggestions(input.value); else hideAutocomplete();
+                const exact = catalog.find(c => normalizeText(c.name) === normalizeText(input.value));
                 if (exact) document.getElementById('manualHsd').value = exact.hsd;
             });
-
-            input.addEventListener('focus', () => {
-                if (input.value.trim().length > 0) renderAutocompleteSuggestions(input.value);
-                else hideAutocomplete();
-            });
-
+            input.addEventListener('focus', () => { if (input.value.trim()) renderAutocompleteSuggestions(input.value); else hideAutocomplete(); });
             input.addEventListener('keydown', (e) => {
-                if (list.classList.contains('hidden')) {
-                    if (e.key === 'ArrowDown' && input.value.trim().length > 0) {
-                        renderAutocompleteSuggestions(input.value);
-                        e.preventDefault();
-                    }
-                    return;
-                }
-                if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    if (!currentFilteredSuggestions.length) return;
-                    activeAutocompleteIndex = (activeAutocompleteIndex + 1) % currentFilteredSuggestions.length;
-                    highlightAutocompleteItem();
-                } else if (e.key === 'ArrowUp') {
-                    e.preventDefault();
-                    if (!currentFilteredSuggestions.length) return;
-                    activeAutocompleteIndex = (activeAutocompleteIndex - 1 + currentFilteredSuggestions.length) % currentFilteredSuggestions.length;
-                    highlightAutocompleteItem();
-                } else if (e.key === 'Enter' && activeAutocompleteIndex >= 0) {
-                    e.preventDefault();
-                    selectAutocompleteItem(currentFilteredSuggestions[activeAutocompleteIndex]);
-                } else if (e.key === 'Escape') {
-                    hideAutocomplete();
-                }
+                if (list.classList.contains('hidden')) return;
+                if (e.key === 'ArrowDown') { e.preventDefault(); activeAutocompleteIndex = (activeAutocompleteIndex + 1) % currentFilteredSuggestions.length; highlightAutocompleteItem(); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); activeAutocompleteIndex = (activeAutocompleteIndex - 1 + currentFilteredSuggestions.length) % currentFilteredSuggestions.length; highlightAutocompleteItem(); }
+                else if (e.key === 'Enter' && activeAutocompleteIndex >= 0) { e.preventDefault(); selectAutocompleteItem(currentFilteredSuggestions[activeAutocompleteIndex]); }
+                else if (e.key === 'Escape') hideAutocomplete();
             });
-
-            document.addEventListener('click', (e) => {
-                if (!input.contains(e.target) && !list.contains(e.target)) hideAutocomplete();
-            });
+            document.addEventListener('click', (e) => { if (!input.contains(e.target) && !list.contains(e.target)) hideAutocomplete(); });
         }
-
-        function renderAutocompleteSuggestions(query) {
-            const list = document.getElementById('manualAutocompleteList');
-            const normQuery = normalizeText(query);
-            currentFilteredSuggestions = catalog
-                .filter(c => normalizeText(c.name).includes(normQuery))
-                .slice(0, 15);
+        function renderAutocompleteSuggestions(q) {
+            const list = document.getElementById('manualAutocompleteList'), nq = normalizeText(q);
+            currentFilteredSuggestions = catalog.filter(c => normalizeText(c.name).includes(nq)).slice(0, 15);
             activeAutocompleteIndex = -1;
-
-            if (!currentFilteredSuggestions.length) {
-                list.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">Không có trong danh mục — bạn vẫn có thể nhập tên mới.</div>`;
-                list.classList.remove('hidden');
-                return;
-            }
-
-            list.innerHTML = currentFilteredSuggestions.map((c, idx) => `
-                <button type="button" data-idx="${idx}"
-                    class="autocomplete-item w-full text-left px-3.5 py-2 text-sm flex items-center justify-between hover:bg-emerald-50 transition">
-                    <span class="font-medium text-slate-800">${escapeHtml(c.name)}</span>
-                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">${c.hsd} ngày</span>
-                </button>
-            `).join('');
-
-            list.querySelectorAll('.autocomplete-item').forEach(btn => {
-                btn.addEventListener('mousedown', (e) => {
-                    e.preventDefault();
-                    const idx = parseInt(btn.getAttribute('data-idx'), 10);
-                    selectAutocompleteItem(currentFilteredSuggestions[idx]);
-                });
-            });
+            if (!currentFilteredSuggestions.length) { list.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">Không có trong danh mục — vẫn có thể nhập tên mới.</div>`; list.classList.remove('hidden'); return; }
+            list.innerHTML = currentFilteredSuggestions.map((c, i) => `<button type="button" data-idx="${i}" class="autocomplete-item w-full text-left px-3.5 py-2 text-sm flex items-center justify-between hover:bg-emerald-50"><span class="font-medium text-slate-800">${escapeHtml(c.name)}</span><span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">${c.hsd} ngày</span></button>`).join('');
+            list.querySelectorAll('.autocomplete-item').forEach(btn => btn.addEventListener('mousedown', (e) => { e.preventDefault(); selectAutocompleteItem(currentFilteredSuggestions[parseInt(btn.dataset.idx, 10)]); }));
             list.classList.remove('hidden');
         }
-
         function highlightAutocompleteItem() {
-            const list = document.getElementById('manualAutocompleteList');
-            list.querySelectorAll('.autocomplete-item').forEach((el, idx) => {
-                el.classList.toggle('bg-emerald-50', idx === activeAutocompleteIndex);
-                if (idx === activeAutocompleteIndex) el.scrollIntoView({ block: 'nearest' });
+            document.getElementById('manualAutocompleteList').querySelectorAll('.autocomplete-item').forEach((el, i) => {
+                el.classList.toggle('bg-emerald-50', i === activeAutocompleteIndex);
+                if (i === activeAutocompleteIndex) el.scrollIntoView({ block: 'nearest' });
             });
         }
-
         function selectAutocompleteItem(item) {
             if (!item) return;
             document.getElementById('manualName').value = item.name;
@@ -825,403 +692,147 @@
             hideAutocomplete();
             document.getElementById('manualNsx').focus();
         }
+        function hideAutocomplete() { const l = document.getElementById('manualAutocompleteList'); l.classList.add('hidden'); l.innerHTML = ''; currentFilteredSuggestions = []; activeAutocompleteIndex = -1; }
+        function clearManualName() { const i = document.getElementById('manualName'); i.value = ''; document.getElementById('clearManualNameBtn').classList.add('hidden'); hideAutocomplete(); i.focus(); }
 
-        function hideAutocomplete() {
-            const list = document.getElementById('manualAutocompleteList');
-            list.classList.add('hidden');
-            list.innerHTML = '';
-            currentFilteredSuggestions = [];
-            activeAutocompleteIndex = -1;
-        }
-
-        function clearManualName() {
-            const input = document.getElementById('manualName');
-            input.value = '';
-            document.getElementById('clearManualNameBtn').classList.add('hidden');
-            hideAutocomplete();
-            input.focus();
-        }
-
-        function handleManualAdd(e) {
+        async function handleManualAdd(e) {
             e.preventDefault();
-            const manualNameInput = document.getElementById('manualName');
-            const manualNsxInput = document.getElementById('manualNsx');
-            const manualHsdInput = document.getElementById('manualHsd');
-            const manualSourceInput = document.getElementById('manualSource');
-
-            const name = manualNameInput.value.trim();
-            const nsx = manualNsxInput.value.trim();
-            const hsd = parseInt(manualHsdInput.value, 10);
-            const source = manualSourceInput.value.trim() || 'Nhập tay';
-
-            if (!name || !nsx || isNaN(hsd) || hsd <= 0) {
-                showToast('Vui lòng nhập đầy đủ Tên, NSX và HSD hợp lệ.', 'error');
-                return;
-            }
-            if (!parseNsxDate(nsx)) {
-                showToast('NSX không hợp lệ (dùng ngày/tháng, VD: 18/11).', 'error');
-                return;
-            }
-
-            const sameSourceItems = items.filter(i => i.source === source);
-            const nextOrder = sameSourceItems.reduce((max, i) => Math.max(max, i.orderIndex || 0), 0) + 1;
-
-            items.push({
-                id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                name,
-                nsx,
-                hsd,
-                source,
-                orderIndex: nextOrder,
-                isManual: true
-            });
-
-            saveState();
+            const nameEl = document.getElementById('manualName'), nsxEl = document.getElementById('manualNsx'), hsdEl = document.getElementById('manualHsd'), srcEl = document.getElementById('manualSource');
+            const name = nameEl.value.trim(), nsx = nsxEl.value.trim(), hsd = parseInt(hsdEl.value, 10), source = srcEl.value.trim() || 'Nhập tay';
+            if (!name || !nsx || isNaN(hsd) || hsd <= 0 || !parseNsxDate(nsx)) { showToast('Kiểm tra lại Tên, NSX (ngày/tháng) và HSD.', 'error'); return; }
+            const nextOrder = items.filter(i => i.source === source).reduce((m, i) => Math.max(m, i.orderIndex || 0), 0) + 1;
+            items.push({ id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name, nsx, hsd, source, orderIndex: nextOrder, isManual: true });
+            await saveState();
             updateAllViews();
             showToast(`Đã thêm "${name}" (NSX ${nsx})`, 'success');
-
-            manualNameInput.value = '';
-            manualNsxInput.value = '';
-            manualHsdInput.value = '';
+            nameEl.value = ''; nsxEl.value = ''; hsdEl.value = '';
             document.getElementById('clearManualNameBtn').classList.add('hidden');
-            hideAutocomplete();
-            manualNameInput.blur();
+            hideAutocomplete(); nameEl.blur();
         }
-
-        function resetManualForm() {
-            document.getElementById('manualName').value = '';
-            document.getElementById('manualNsx').value = '';
-            document.getElementById('manualHsd').value = '';
-            document.getElementById('manualSource').value = 'Nhập tay';
-            document.getElementById('clearManualNameBtn').classList.add('hidden');
-            hideAutocomplete();
-        }
+        function resetManualForm() { ['manualName', 'manualNsx', 'manualHsd'].forEach(id => document.getElementById(id).value = ''); document.getElementById('manualSource').value = 'Nhập tay'; document.getElementById('clearManualNameBtn').classList.add('hidden'); hideAutocomplete(); }
 
         function renderManualResultsTable() {
             const tbody = document.getElementById('manualResultsBody');
-            const countEl = document.getElementById('manualTableCount');
             const manualItems = items.filter(i => i.isManual === true || i.source === 'Nhập tay');
-            countEl.textContent = manualItems.length;
-
-            if (!manualItems.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">Chưa có sản phẩm nào được nhập tay.</td></tr>`;
-                return;
-            }
-
+            document.getElementById('manualTableCount').textContent = manualItems.length;
+            if (!manualItems.length) { tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm">Chưa có sản phẩm nào được nhập tay.</td></tr>`; return; }
             tbody.innerHTML = manualItems.map((item, idx) => {
-                const pct = calculatePercent(item.nsx, item.hsd);
-                const status = getStatusBadge(pct);
+                const pct = calculatePercent(item.nsx, item.hsd), status = getStatusBadge(pct);
                 const pctText = pct !== null && !isNaN(pct) ? pct.toFixed(2).replace('.', ',') + '%' : 'Lỗi NSX';
                 const pctColor = status.key === 'danger' ? 'text-rose-700' : status.key === 'warning' ? 'text-amber-700' : status.key === 'safe' ? 'text-emerald-700' : 'text-slate-500';
-                return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-2.5 px-4 text-center text-slate-500 text-xs font-medium">${idx + 1}</td>
-                        <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(item.name)}</td>
-                        <td class="py-2.5 px-4 text-center text-slate-700">${escapeHtml(item.nsx)}</td>
-                        <td class="py-2.5 px-4 text-center text-slate-700">${item.hsd}</td>
-                        <td class="py-2.5 px-4 text-center font-bold ${pctColor}">${pctText}</td>
-                        <td class="py-2.5 px-4 text-center">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${status.badgeClass}">${status.label}</span>
-                        </td>
-                        <td class="py-2.5 px-4 text-center">
-                            <button onclick="deleteItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Xóa dòng này">
-                                <i class="fa-regular fa-trash-can"></i>
-                            </button>
-                        </td>
-                    </tr>`;
+                return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 text-center text-xs text-slate-500">${idx + 1}</td><td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(item.name)}</td><td class="py-2.5 px-4 text-center">${escapeHtml(item.nsx)}</td><td class="py-2.5 px-4 text-center">${item.hsd}</td><td class="py-2.5 px-4 text-center font-bold ${pctColor}">${pctText}</td><td class="py-2.5 px-4 text-center"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${status.badgeClass}">${status.label}</span></td><td class="py-2.5 px-4 text-center"><button onclick="deleteItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i class="fa-regular fa-trash-can"></i></button></td></tr>`;
             }).join('');
         }
-
-        function clearManualItems() {
-            const count = items.filter(i => i.isManual === true || i.source === 'Nhập tay').length;
-            if (!count) return;
+        async function clearManualItems() {
             items = items.filter(i => !(i.isManual === true || i.source === 'Nhập tay'));
-            saveState();
-            updateAllViews();
-            showToast(`Đã xóa ${count} mục nhập tay.`, 'info');
+            await saveState(); updateAllViews(); showToast('Đã xóa mục nhập tay.', 'info');
         }
 
-        // Drag & drop + OCR
+        // Dropzone & OCR
         function setupDropZone() {
-            const dropZone = document.getElementById('dropZone');
-            const fileInput = document.getElementById('imageUploadInput');
-            if (!dropZone || !fileInput) return;
-
-            ['dragenter', 'dragover'].forEach(ev => {
-                dropZone.addEventListener(ev, (e) => {
-                    e.preventDefault();
-                    dropZone.classList.add('border-emerald-500', 'bg-emerald-50/60');
-                });
-            });
-            ['dragleave', 'drop'].forEach(ev => {
-                dropZone.addEventListener(ev, (e) => {
-                    e.preventDefault();
-                    dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
-                });
-            });
-            dropZone.addEventListener('drop', (e) => {
+            const dz = document.getElementById('dropZone'), fi = document.getElementById('imageUploadInput');
+            ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('border-emerald-500', 'bg-emerald-50/60'); }));
+            ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('border-emerald-500', 'bg-emerald-50/60'); }));
+            dz.addEventListener('drop', e => {
                 const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
                 if (!files.length) return;
-                const dt = new DataTransfer();
-                files.forEach(f => dt.items.add(f));
-                fileInput.files = dt.files;
-                handleImageUpload({ target: fileInput });
+                const dt = new DataTransfer(); files.forEach(f => dt.items.add(f)); fi.files = dt.files;
+                handleImageUpload({ target: fi });
             });
         }
-
         function readFileAsBase64(file) {
             return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => {
-                    const result = String(reader.result || '');
-                    resolve({
-                        base64Data: result.includes(',') ? result.split(',')[1] : result,
-                        mimeType: file.type || 'image/jpeg'
-                    });
-                };
-                reader.onerror = () => reject(new Error('Không thể đọc file ảnh: ' + file.name));
-                reader.readAsDataURL(file);
+                const r = new FileReader();
+                r.onload = () => { const s = String(r.result || ''); resolve({ base64Data: s.includes(',') ? s.split(',')[1] : s, mimeType: file.type || 'image/jpeg' }); };
+                r.onerror = () => reject(new Error('Không đọc được ảnh: ' + file.name));
+                r.readAsDataURL(file);
             });
         }
-
         async function handleImageUpload(event) {
             const files = Array.from(event.target.files || []);
             if (!files.length) return;
-
             const apiKey = getApiKey();
-            if (!apiKey) {
-                openApiKeyModal();
-                showToast('Vui lòng nhập Gemini API Key trước khi quét ảnh.', 'error');
-                event.target.value = '';
-                return;
-            }
-
-            const statusBox = document.getElementById('scanStatusBox');
-            const statusText = document.getElementById('scanStatusText');
-            const progressText = document.getElementById('scanProgressText');
-            const progressBar = document.getElementById('scanProgressBar');
-            const errorBox = document.getElementById('scanErrorBox');
-
-            statusBox.classList.remove('hidden');
-            errorBox.classList.add('hidden');
-            errorBox.innerHTML = '';
-
-            let totalAdded = 0;
-            const errors = [];
-
+            if (!apiKey) { openApiKeyModal(); showToast('Vui lòng nhập Gemini API Key trước khi quét ảnh.', 'error'); event.target.value = ''; return; }
+            const statusBox = document.getElementById('scanStatusBox'), statusText = document.getElementById('scanStatusText'), progressText = document.getElementById('scanProgressText'), progressBar = document.getElementById('scanProgressBar'), errorBox = document.getElementById('scanErrorBox');
+            statusBox.classList.remove('hidden'); errorBox.classList.add('hidden'); errorBox.innerHTML = '';
+            let totalAdded = 0; const errors = [];
             for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                const sourceName = file.name.replace(/\.[^/.]+$/, '');
-                statusText.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-emerald-600"></i> Đang đọc ảnh: ${escapeHtml(file.name)}...`;
-                progressText.textContent = `${i}/${files.length}`;
-                progressBar.style.width = `${Math.round((i / files.length) * 100)}%`;
-
+                const f = files[i], sourceName = f.name.replace(/\.[^/.]+$/, '');
+                statusText.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-emerald-600"></i> Đang đọc ảnh: ${escapeHtml(f.name)}...`;
+                progressText.textContent = `${i}/${files.length}`; progressBar.style.width = `${Math.round((i / files.length) * 100)}%`;
                 try {
-                    const { base64Data, mimeType } = await readFileAsBase64(file);
+                    const { base64Data, mimeType } = await readFileAsBase64(f);
                     const extracted = await callGeminiScan(base64Data, mimeType, apiKey);
-
-                    if (Array.isArray(extracted) && extracted.length > 0) {
-                        const existingSameSource = items.filter(it => it.source === sourceName);
-                        let orderCounter = existingSameSource.reduce((m, it) => Math.max(m, it.orderIndex || 0), 0);
-
-                        extracted.forEach(row => {
-                            const name = String(row.name || '').trim();
-                            const nsx = String(row.nsx || '').trim();
-                            if (!name || !nsx) return;
-                            orderCounter++;
-                            const hsd = findHsdFromCatalog(name) || 55;
-                            items.push({
-                                id: 'ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-                                name, nsx, hsd: Number(hsd),
-                                source: sourceName, orderIndex: orderCounter, isManual: false
-                            });
-                            totalAdded++;
-                        });
-                    } else {
-                        errors.push(`${file.name}: Không tìm thấy dòng sản phẩm nào.`);
-                    }
-                } catch (err) {
-                    errors.push(`${file.name}: ${err.message}`);
-                }
+                    let order = items.filter(it => it.source === sourceName).reduce((m, it) => Math.max(m, it.orderIndex || 0), 0);
+                    extracted.forEach(row => {
+                        const name = String(row.name || '').trim(), nsx = String(row.nsx || '').trim();
+                        if (!name || !nsx) return;
+                        items.push({ id: 'ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), name, nsx, hsd: Number(findHsdFromCatalog(name) || 55), source: sourceName, orderIndex: ++order, isManual: false });
+                        totalAdded++;
+                    });
+                } catch (err) { errors.push(`${f.name}: ${err.message}`); }
             }
-
-            progressText.textContent = `${files.length}/${files.length}`;
-            progressBar.style.width = '100%';
-            statusText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Hoàn tất quét ${files.length} ảnh (đã thêm ${totalAdded} lô).`;
-
-            if (errors.length) {
-                errorBox.innerHTML = errors.map(e => `<div>• ${escapeHtml(e)}</div>`).join('');
-                errorBox.classList.remove('hidden');
-            }
-
-            saveState();
-            updateAllViews();
-            if (totalAdded > 0) showToast(`Đã quét xong và thêm ${totalAdded} sản phẩm!`, 'success');
+            progressText.textContent = `${files.length}/${files.length}`; progressBar.style.width = '100%';
+            statusText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Hoàn tất quét ${files.length} ảnh (thêm ${totalAdded} lô).`;
+            if (errors.length) { errorBox.innerHTML = errors.map(e => `<div>• ${escapeHtml(e)}</div>`).join(''); errorBox.classList.remove('hidden'); }
+            await saveState(); updateAllViews();
             event.target.value = '';
         }
-
         async function callGeminiScan(base64Data, mimeType, apiKey) {
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const catalogNames = catalog.map(c => c.name).join(', ');
-            const prompt = `Bạn là trợ lý OCR đọc giấy kiểm kê kho hàng viết tay tiếng Việt.
-Hãy trích xuất TẤT CẢ các dòng sản phẩm và ngày sản xuất (NSX) theo ĐÚNG THỨ TỰ xuất hiện từ trên xuống dưới, từ trái sang phải trên ảnh.
-Nếu một sản phẩm có nhiều ngày sản xuất (nhiều dòng nhánh), hãy tách thành nhiều phần tử riêng biệt theo đúng thứ tự.
-KHÔNG cần trích xuất số lượng.
-Đối chiếu tên sản phẩm với danh mục sau nếu gần giống: ${catalogNames}.
-Chỉ trả về JSON mảng thuần theo cấu trúc: [{"name": "Tên sản phẩm", "nsx": "ngày/tháng"}].`;
-
-            const response = await fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        role: 'user',
-                        parts: [
-                            { text: prompt },
-                            { inlineData: { mimeType: mimeType || 'image/jpeg', data: base64Data } }
-                        ]
-                    }],
-                    generationConfig: { responseMimeType: 'application/json' }
-                })
-            });
-
-            if (!response.ok) {
-                let errMsg = `Lỗi API HTTP ${response.status}`;
-                try {
-                    const errJson = await response.json();
-                    if (errJson?.error?.message) errMsg += `: ${errJson.error.message}`;
-                } catch {}
-                throw new Error(errMsg);
-            }
-
-            const result = await response.json();
-            const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-            const parsed = JSON.parse(cleaned);
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const prompt = `Trích xuất TẤT CẢ sản phẩm và NSX theo đúng thứ tự trên ảnh. Danh mục: ${catalog.map(c => c.name).join(', ')}. Trả về JSON mảng: [{"name":"...","nsx":"ngày/tháng"}].`;
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const j = await res.json();
+            const txt = (j?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+            const parsed = JSON.parse(txt);
             return Array.isArray(parsed) ? parsed : (parsed.items || []);
         }
 
         // Results table
         function updateSourceFilterOptions() {
-            const select = document.getElementById('filterSource');
-            const prevValue = select.value;
-            const counts = {};
-            items.forEach(item => {
-                const src = item.source || 'Khác';
-                counts[src] = (counts[src] || 0) + 1;
-            });
+            const select = document.getElementById('filterSource'), prev = select.value, counts = {};
+            items.forEach(i => { const s = i.source || 'Khác'; counts[s] = (counts[s] || 0) + 1; });
             const sources = Object.keys(counts);
-            select.innerHTML = `<option value="all">Tất cả ảnh / trang (${items.length})</option>` +
-                sources.map(src => `<option value="${escapeHtml(src)}">${escapeHtml(src)} (${counts[src]})</option>`).join('');
-            select.value = (prevValue === 'all' || sources.includes(prevValue)) ? prevValue : 'all';
+            select.innerHTML = `<option value="all">Tất cả ảnh / trang (${items.length})</option>` + sources.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)} (${counts[s]})</option>`).join('');
+            select.value = (prev === 'all' || sources.includes(prev)) ? prev : 'all';
             updateDeleteSourceButton();
         }
-
-        function handleSourceFilterChange() {
-            const src = document.getElementById('filterSource').value;
-            if (src !== 'all') document.getElementById('sortSelect').value = 'image-order';
-            updateDeleteSourceButton();
-            renderTable();
-        }
-
+        function handleSourceFilterChange() { if (document.getElementById('filterSource').value !== 'all') document.getElementById('sortSelect').value = 'image-order'; updateDeleteSourceButton(); renderTable(); }
         function updateDeleteSourceButton() {
-            const src = document.getElementById('filterSource').value;
-            const btn = document.getElementById('deleteSourceBtn');
-            const btnText = document.getElementById('deleteSourceBtnText');
-            const note = document.getElementById('activeSourceNote');
-            if (src !== 'all') {
-                btn.classList.remove('hidden');
-                btnText.textContent = `Xóa "${src}"`;
-                note.textContent = `• Đang xếp theo thứ tự gốc của ${src}`;
-                note.classList.remove('hidden');
-            } else {
-                btn.classList.add('hidden');
-                note.classList.add('hidden');
-            }
+            const src = document.getElementById('filterSource').value, btn = document.getElementById('deleteSourceBtn'), note = document.getElementById('activeSourceNote');
+            btn.classList.toggle('hidden', src === 'all'); note.classList.toggle('hidden', src === 'all');
+            if (src !== 'all') { document.getElementById('deleteSourceBtnText').textContent = `Xóa "${src}"`; note.textContent = `• Đang xếp theo thứ tự gốc của ${src}`; }
         }
-
         function getFilteredSortedItems() {
-            const search = normalizeText(document.getElementById('searchInput').value);
-            const filterSource = document.getElementById('filterSource').value;
-            const filterStatus = document.getElementById('filterStatus').value;
-            const sortMode = document.getElementById('sortSelect').value;
-
-            let list = items.map(item => {
-                const pct = calculatePercent(item.nsx, item.hsd);
-                return { ...item, pct, status: getStatusBadge(pct), mfgDate: parseNsxDate(item.nsx) };
-            });
-
-            if (filterSource !== 'all') list = list.filter(i => (i.source || 'Khác') === filterSource);
-            if (filterStatus !== 'all') list = list.filter(i => i.status.key === filterStatus);
-            if (search) {
-                list = list.filter(i =>
-                    normalizeText(i.name).includes(search) ||
-                    normalizeText(i.nsx).includes(search) ||
-                    normalizeText(i.source).includes(search)
-                );
-            }
-
+            const search = normalizeText(document.getElementById('searchInput').value), src = document.getElementById('filterSource').value, st = document.getElementById('filterStatus').value, sort = document.getElementById('sortSelect').value;
+            let list = items.map(i => { const pct = calculatePercent(i.nsx, i.hsd); return { ...i, pct, status: getStatusBadge(pct), mfgDate: parseNsxDate(i.nsx) }; });
+            if (src !== 'all') list = list.filter(i => (i.source || 'Khác') === src);
+            if (st !== 'all') list = list.filter(i => i.status.key === st);
+            if (search) list = list.filter(i => normalizeText(i.name).includes(search) || normalizeText(i.nsx).includes(search) || normalizeText(i.source).includes(search));
             list.sort((a, b) => {
-                if (sortMode === 'image-order') {
-                    const sa = String(a.source || ''), sb = String(b.source || '');
-                    return sa !== sb ? sa.localeCompare(sb, 'vi') : (a.orderIndex || 9999) - (b.orderIndex || 9999);
-                }
-                if (sortMode === 'pct-asc') return (a.pct ?? 9999) - (b.pct ?? 9999);
-                if (sortMode === 'pct-desc') return (b.pct ?? -9999) - (a.pct ?? -9999);
-                if (sortMode === 'nsx-asc') return (a.mfgDate ? a.mfgDate.getTime() : 9e15) - (b.mfgDate ? b.mfgDate.getTime() : 9e15);
-                if (sortMode === 'name-asc') return a.name.localeCompare(b.name, 'vi');
+                if (sort === 'image-order') return String(a.source || '') !== String(b.source || '') ? String(a.source || '').localeCompare(String(b.source || ''), 'vi') : (a.orderIndex || 9999) - (b.orderIndex || 9999);
+                if (sort === 'pct-asc') return (a.pct ?? 9999) - (b.pct ?? 9999);
+                if (sort === 'pct-desc') return (b.pct ?? -9999) - (a.pct ?? -9999);
+                if (sort === 'nsx-asc') return (a.mfgDate ? a.mfgDate.getTime() : 9e15) - (b.mfgDate ? b.mfgDate.getTime() : 9e15);
+                if (sort === 'name-asc') return a.name.localeCompare(b.name, 'vi');
                 return 0;
             });
             return list;
         }
-
         function renderTable() {
-            const tbody = document.getElementById('resultsTableBody');
-            const filtered = getFilteredSortedItems();
+            const tbody = document.getElementById('resultsTableBody'), filtered = getFilteredSortedItems(), isImg = document.getElementById('sortSelect').value === 'image-order';
             document.getElementById('filteredCount').textContent = filtered.length;
-
-            if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">Không có sản phẩm nào phù hợp với bộ lọc hiện tại.</td></tr>`;
-                return;
-            }
-
-            const isImageOrder = document.getElementById('sortSelect').value === 'image-order';
+            if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">Không có sản phẩm nào phù hợp.</td></tr>`; return; }
             tbody.innerHTML = filtered.map((item, idx) => {
                 const pctText = item.pct !== null && !isNaN(item.pct) ? item.pct.toFixed(2).replace('.', ',') + '%' : 'Lỗi NSX';
                 const pctColor = item.status.key === 'danger' ? 'text-rose-700' : item.status.key === 'warning' ? 'text-amber-700' : item.status.key === 'safe' ? 'text-emerald-700' : 'text-slate-500';
-                const sttDisplay = (isImageOrder && item.orderIndex) ? item.orderIndex : (idx + 1);
-                return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-2.5 px-4 text-center text-slate-500 text-xs font-medium">${sttDisplay}</td>
-                        <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(item.name)}</td>
-                        <td class="py-2.5 px-4 text-center text-slate-700">${escapeHtml(item.nsx)}</td>
-                        <td class="py-2.5 px-4 text-center text-slate-700">${item.hsd}</td>
-                        <td class="py-2.5 px-4 text-center font-bold ${pctColor}">${pctText}</td>
-                        <td class="py-2.5 px-4 text-center">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${item.status.badgeClass}">${item.status.label}</span>
-                        </td>
-                        <td class="py-2.5 px-4 text-xs text-slate-600">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">${escapeHtml(item.source || 'Khác')}</span>
-                        </td>
-                        <td class="py-2.5 px-4 text-center">
-                            <button onclick="deleteItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Xóa dòng này">
-                                <i class="fa-regular fa-trash-can"></i>
-                            </button>
-                        </td>
-                    </tr>`;
+                return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 text-center text-xs text-slate-500">${(isImg && item.orderIndex) ? item.orderIndex : (idx + 1)}</td><td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(item.name)}</td><td class="py-2.5 px-4 text-center">${escapeHtml(item.nsx)}</td><td class="py-2.5 px-4 text-center">${item.hsd}</td><td class="py-2.5 px-4 text-center font-bold ${pctColor}">${pctText}</td><td class="py-2.5 px-4 text-center"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${item.status.badgeClass}">${item.status.label}</span></td><td class="py-2.5 px-4 text-xs"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">${escapeHtml(item.source || 'Khác')}</span></td><td class="py-2.5 px-4 text-center"><button onclick="deleteItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i class="fa-regular fa-trash-can"></i></button></td></tr>`;
             }).join('');
         }
-
         function updateStatsAndBadges() {
             let danger = 0, warning = 0, safe = 0;
-            items.forEach(item => {
-                const pct = calculatePercent(item.nsx, item.hsd);
-                if (pct === null || isNaN(pct)) return;
-                if (pct < DANGER_THRESHOLD) danger++;
-                else if (pct <= WARNING_THRESHOLD) warning++;
-                else safe++;
-            });
-
+            items.forEach(i => { const p = calculatePercent(i.nsx, i.hsd); if (p === null || isNaN(p)) return; if (p < DANGER_THRESHOLD) danger++; else if (p <= WARNING_THRESHOLD) warning++; else safe++; });
             document.getElementById('statTotal').textContent = items.length;
             document.getElementById('statDanger').textContent = danger;
             document.getElementById('statWarning').textContent = warning;
@@ -1229,310 +840,130 @@ Chỉ trả về JSON mảng thuần theo cấu trúc: [{"name": "Tên sản ph�
             document.getElementById('badgeResultsCount').textContent = items.length;
             document.getElementById('badgeCatalogCount').textContent = catalog.length;
         }
-
-        function deleteItem(id) {
-            items = items.filter(i => i.id !== id);
-            saveState();
-            updateAllViews();
-        }
-
-        function deleteSelectedSource() {
-            const src = document.getElementById('filterSource').value;
-            if (src === 'all') return;
-            const before = items.length;
-            items = items.filter(i => (i.source || 'Khác') !== src);
-            document.getElementById('filterSource').value = 'all';
-            saveState();
-            updateAllViews();
-            showToast(`Đã xóa ${before - items.length} dòng thuộc "${src}".`, 'info');
-        }
-
-        function clearAllItems() {
-            if (!items.length) return;
-            items = [];
-            saveState();
-            updateAllViews();
-            showToast('Đã xóa toàn bộ dữ liệu bảng kết quả.', 'info');
-        }
-
-        function resetSampleData() {
-            items = cloneDefault(DEFAULT_ITEMS);
-            document.getElementById('filterSource').value = 'all';
-            saveState();
-            updateAllViews();
-            showToast('Đã nạp lại dữ liệu mẫu.', 'success');
-        }
-
+        async function deleteItem(id) { items = items.filter(i => i.id !== id); await saveState(); updateAllViews(); }
+        async function deleteSelectedSource() { const src = document.getElementById('filterSource').value; if (src === 'all') return; items = items.filter(i => (i.source || 'Khác') !== src); document.getElementById('filterSource').value = 'all'; await saveState(); updateAllViews(); }
+        async function clearAllItems() { items = []; await saveState(); updateAllViews(); showToast('Đã xóa toàn bộ bảng kết quả.', 'info'); }
+        async function resetSampleData() { items = cloneDefault(DEFAULT_ITEMS); document.getElementById('filterSource').value = 'all'; await saveState(); updateAllViews(); showToast('Đã nạp lại dữ liệu mẫu.', 'success'); }
         function exportCSV() {
             const filtered = getFilteredSortedItems();
-            if (!filtered.length) {
-                showToast('Không có dữ liệu để xuất CSV.', 'error');
-                return;
-            }
+            if (!filtered.length) { showToast('Không có dữ liệu để xuất.', 'error'); return; }
             const headers = ['STT', 'Sản phẩm', 'NSX', 'HSD (ngày)', 'Cận Date (%)', 'Trạng thái', 'Ảnh / Trang'];
-            const rows = filtered.map((item, idx) => {
-                const pctText = item.pct !== null && !isNaN(item.pct) ? item.pct.toFixed(2) + '%' : 'Lỗi NSX';
-                return [
-                    idx + 1,
-                    `"${String(item.name).replace(/"/g, '""')}"`,
-                    `"${String(item.nsx).replace(/"/g, '""')}"`,
-                    item.hsd,
-                    `"${pctText}"`,
-                    `"${item.status.label}"`,
-                    `"${String(item.source || 'Khác').replace(/"/g, '""')}"`
-                ].join(',');
-            });
+            const rows = filtered.map((it, i) => [i + 1, `"${String(it.name).replace(/"/g, '""')}"`, `"${String(it.nsx).replace(/"/g, '""')}"`, it.hsd, `"${it.pct !== null && !isNaN(it.pct) ? it.pct.toFixed(2) + '%' : 'Lỗi NSX'}"`, `"${it.status.label}"`, `"${String(it.source || 'Khác').replace(/"/g, '""')}"`].join(','));
             const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `can_date_${document.getElementById('checkDateInput').value || 'export'}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Đã xuất file CSV thành công!', 'success');
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `can_date_${document.getElementById('checkDateInput').value || 'export'}.csv`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         }
 
-        // Catalog management (event delegation safe for quotes/special chars)
+        // Catalog
         function switchCatalogMode(mode) {
             ['single', 'paste', 'excel'].forEach(m => {
-                const cap = m.charAt(0).toUpperCase() + m.slice(1);
-                const panel = document.getElementById('catMode' + cap);
-                const btn = document.getElementById('catModeBtn' + cap);
-                const active = m === mode;
-                panel.classList.toggle('hidden', !active);
-                btn.classList.toggle('bg-white', active);
-                btn.classList.toggle('text-emerald-700', active);
-                btn.classList.toggle('shadow-sm', active);
-                btn.classList.toggle('text-slate-600', !active);
+                const cap = m.charAt(0).toUpperCase() + m.slice(1), active = m === mode;
+                document.getElementById('catMode' + cap).classList.toggle('hidden', !active);
+                const b = document.getElementById('catModeBtn' + cap);
+                b.classList.toggle('bg-white', active); b.classList.toggle('text-emerald-700', active); b.classList.toggle('shadow-sm', active); b.classList.toggle('text-slate-600', !active);
             });
         }
-
         function showCatalogSummary(msg, isError = false) {
             const box = document.getElementById('catImportSummary');
-            box.className = isError
-                ? 'rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 font-medium'
-                : 'rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 font-medium';
-            box.textContent = msg;
-            box.classList.remove('hidden');
+            box.className = isError ? 'rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 font-medium' : 'rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 font-medium';
+            box.textContent = msg; box.classList.remove('hidden');
         }
-
-        function upsertCatalogEntries(entries) {
+        async function upsertCatalogEntries(entries) {
             let added = 0, updated = 0, skipped = 0;
-            entries.forEach(entry => {
-                const name = String(entry.name || '').trim();
-                const hsd = parseInt(String(entry.hsd || '').replace(/[^\d]/g, ''), 10);
+            entries.forEach(e => {
+                const name = String(e.name || '').trim(), hsd = parseInt(String(e.hsd || '').replace(/[^\d]/g, ''), 10);
                 if (!name || isNaN(hsd) || hsd <= 0) { skipped++; return; }
                 const idx = catalog.findIndex(c => normalizeText(c.name) === normalizeText(name));
-                if (idx >= 0) { catalog[idx].hsd = hsd; updated++; }
-                else { catalog.push({ name, hsd }); added++; }
+                if (idx >= 0) { catalog[idx].hsd = hsd; updated++; } else { catalog.push({ name, hsd }); added++; }
             });
-            saveState();
-            updateAllViews();
+            await saveState(); updateAllViews();
             return { added, updated, skipped };
         }
-
         function renderCatalog() {
             const tbody = document.getElementById('catalogTableBody');
             document.getElementById('catalogHeaderCount').textContent = catalog.length;
             const search = normalizeText(document.getElementById('catalogSearchInput').value);
             const list = catalog.filter(c => !search || normalizeText(c.name).includes(search));
-
-            if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-sm">Không tìm thấy sản phẩm trong danh mục.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = list.map((c, idx) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="py-2 px-4 text-center text-slate-500 text-xs">${idx + 1}</td>
-                    <td class="py-2 px-4 font-medium text-slate-900">${escapeHtml(c.name)}</td>
-                    <td class="py-2 px-4 text-center">
-                        <input type="number" min="1" value="${c.hsd}" data-cat-name="${escapeHtml(c.name)}"
-                            class="cat-hsd-input w-20 text-center font-semibold text-emerald-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
-                    </td>
-                    <td class="py-2 px-4 text-center">
-                        <button type="button" data-cat-del="${escapeHtml(c.name)}" class="cat-del-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Xóa sản phẩm">
-                            <i class="fa-regular fa-trash-can"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
+            if (!list.length) { tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-sm">Không tìm thấy sản phẩm.</td></tr>`; return; }
+            tbody.innerHTML = list.map((c, i) => `<tr class="hover:bg-slate-50"><td class="py-2 px-4 text-center text-xs text-slate-500">${i + 1}</td><td class="py-2 px-4 font-medium text-slate-900">${escapeHtml(c.name)}</td><td class="py-2 px-4 text-center"><input type="number" min="1" value="${c.hsd}" data-cat-name="${escapeHtml(c.name)}" class="cat-hsd-input w-20 text-center font-semibold text-emerald-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs"></td><td class="py-2 px-4 text-center"><button type="button" data-cat-del="${escapeHtml(c.name)}" class="cat-del-btn p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i class="fa-regular fa-trash-can"></i></button></td></tr>`).join('');
         }
-
         function setupCatalogDelegation() {
             const tbody = document.getElementById('catalogTableBody');
-            tbody.addEventListener('change', (e) => {
-                const input = e.target.closest('.cat-hsd-input');
-                if (!input) return;
-                const name = input.getAttribute('data-cat-name');
-                const hsd = parseInt(input.value, 10);
-                if (isNaN(hsd) || hsd <= 0) {
-                    showToast('HSD phải là số nguyên dương.', 'error');
-                    renderCatalog();
-                    return;
-                }
+            tbody.addEventListener('change', async (e) => {
+                const input = e.target.closest('.cat-hsd-input'); if (!input) return;
+                const name = input.dataset.catName, hsd = parseInt(input.value, 10);
+                if (isNaN(hsd) || hsd <= 0) { showToast('HSD phải > 0.', 'error'); renderCatalog(); return; }
                 const found = catalog.find(c => c.name === name);
-                if (found) {
-                    found.hsd = hsd;
-                    saveState();
-                    updateAllViews();
-                    showToast(`Đã cập nhật HSD "${name}" → ${hsd} ngày.`, 'info');
-                }
+                if (found) { found.hsd = hsd; await saveState(); updateAllViews(); showToast(`Đã lưu HSD "${name}" → ${hsd} ngày.`, 'info'); }
             });
-
-            tbody.addEventListener('click', (e) => {
-                const btn = e.target.closest('.cat-del-btn');
-                if (!btn) return;
-                const name = btn.getAttribute('data-cat-del');
-                catalog = catalog.filter(c => c.name !== name);
-                saveState();
-                updateAllViews();
+            tbody.addEventListener('click', async (e) => {
+                const btn = e.target.closest('.cat-del-btn'); if (!btn) return;
+                catalog = catalog.filter(c => c.name !== btn.dataset.catDel);
+                await saveState(); updateAllViews();
             });
         }
-
-        function handleAddCatalog(e) {
+        async function handleAddCatalog(e) {
             e.preventDefault();
-            const name = document.getElementById('catName').value.trim();
-            const hsd = parseInt(document.getElementById('catHsd').value, 10);
+            const name = document.getElementById('catName').value.trim(), hsd = parseInt(document.getElementById('catHsd').value, 10);
             if (!name || isNaN(hsd) || hsd <= 0) return;
-            const res = upsertCatalogEntries([{ name, hsd }]);
-            document.getElementById('catName').value = '';
-            document.getElementById('catHsd').value = '';
-            showCatalogSummary(res.updated > 0 ? `Đã cập nhật HSD cho "${name}" thành ${hsd} ngày.` : `Đã thêm "${name}" (${hsd} ngày).`);
+            const res = await upsertCatalogEntries([{ name, hsd }]);
+            document.getElementById('catName').value = ''; document.getElementById('catHsd').value = '';
+            showCatalogSummary(res.updated > 0 ? `Đã cập nhật "${name}" → ${hsd} ngày.` : `Đã thêm & lưu "${name}" (${hsd} ngày).`);
         }
-
-        function handleBulkPasteCatalog() {
-            const area = document.getElementById('catPasteArea');
-            const lines = (area.value || '').split(/\r?\n/);
-            const entries = [];
-
-            lines.forEach(line => {
-                const trimmed = line.trim();
-                if (!trimmed) return;
+        async function handleBulkPasteCatalog() {
+            const area = document.getElementById('catPasteArea'), entries = [];
+            (area.value || '').split(/\r?\n/).forEach(line => {
+                const t = line.trim(); if (!t) return;
                 let name = '', hsd = '';
-                if (trimmed.includes('\t')) [name, hsd] = trimmed.split('\t');
-                else if (trimmed.includes(';')) [name, hsd] = trimmed.split(';');
-                else if (trimmed.includes(',')) {
-                    const parts = trimmed.split(',');
-                    name = parts.slice(0, -1).join(',');
-                    hsd = parts[parts.length - 1];
-                } else if (/\s+-\s+/.test(trimmed)) {
-                    const parts = trimmed.split(/\s+-\s+/);
-                    name = parts.slice(0, -1).join(' - ');
-                    hsd = parts[parts.length - 1];
-                } else {
-                    const m = trimmed.match(/^(.+?)\s+(\d+)\s*(?:ngày|ngay)?$/i);
-                    if (m) [, name, hsd] = m;
-                }
-                const normName = normalizeText(name);
-                if (['ten san pham', 'san pham', 'ten', 'name'].includes(normName)) return;
+                if (t.includes('\t')) [name, hsd] = t.split('\t');
+                else if (t.includes(';')) [name, hsd] = t.split(';');
+                else if (t.includes(',')) { const p = t.split(','); name = p.slice(0, -1).join(','); hsd = p[p.length - 1]; }
+                else if (/\s+-\s+/.test(t)) { const p = t.split(/\s+-\s+/); name = p.slice(0, -1).join(' - '); hsd = p[p.length - 1]; }
+                if (['ten san pham', 'san pham', 'ten', 'name'].includes(normalizeText(name))) return;
                 entries.push({ name, hsd });
             });
-
-            if (!entries.length) {
-                showCatalogSummary('Không tìm thấy dòng hợp lệ nào.', true);
-                return;
-            }
-            const { added, updated, skipped } = upsertCatalogEntries(entries);
-            const summary = `Nhập hoàn tất: Thêm mới ${added} • Cập nhật ${updated} • Bỏ qua ${skipped}.`;
-            showCatalogSummary(summary);
-            showToast(summary, 'success');
-            if (added > 0 || updated > 0) area.value = '';
+            if (!entries.length) { showCatalogSummary('Không có dòng hợp lệ.', true); return; }
+            const r = await upsertCatalogEntries(entries);
+            showCatalogSummary(`Đã lưu: Thêm ${r.added} • Cập nhật ${r.updated} • Bỏ qua ${r.skipped}.`);
+            if (r.added || r.updated) area.value = '';
         }
-
         function handleImportCatalogFile(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (typeof XLSX === 'undefined') {
-                showCatalogSummary('Không tải được thư viện đọc Excel (SheetJS).', true);
-                event.target.value = '';
-                return;
-            }
-
+            const file = event.target.files?.[0]; if (!file || typeof XLSX === 'undefined') return;
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
-                    const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: '' });
-                    if (!rows.length) { showCatalogSummary('File trống.', true); return; }
-
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
                     let nameCol = 0, hsdCol = 1, startRow = 0;
-                    const header = rows[0].map(c => normalizeText(c));
-                    const dName = header.findIndex(h => h.includes('ten') || h.includes('san pham') || h.includes('name'));
-                    const dHsd = header.findIndex(h => h.includes('hsd') || h.includes('han') || h.includes('ngay') || h.includes('days'));
-                    if (dName >= 0 || dHsd >= 0) {
-                        if (dName >= 0) nameCol = dName;
-                        if (dHsd >= 0) hsdCol = dHsd;
-                        startRow = 1;
-                    }
-
-                    const entries = [];
-                    for (let i = startRow; i < rows.length; i++) {
-                        const row = rows[i];
-                        if (!row?.length) continue;
-                        if (!String(row[nameCol] || '').trim() && !String(row[hsdCol] || '').trim()) continue;
-                        entries.push({ name: row[nameCol], hsd: row[hsdCol] });
-                    }
-
-                    const { added, updated, skipped } = upsertCatalogEntries(entries);
-                    const summary = `File "${file.name}": Thêm mới ${added} • Cập nhật ${updated} • Bỏ qua ${skipped}.`;
-                    showCatalogSummary(summary);
-                    showToast(summary, 'success');
-                } catch (err) {
-                    showCatalogSummary(`Lỗi đọc file "${file.name}": ${err.message}`, true);
-                }
+                    const h = (rows[0] || []).map(c => normalizeText(c));
+                    const dn = h.findIndex(x => x.includes('ten') || x.includes('san pham') || x.includes('name'));
+                    const dh = h.findIndex(x => x.includes('hsd') || x.includes('han') || x.includes('ngay'));
+                    if (dn >= 0 || dh >= 0) { if (dn >= 0) nameCol = dn; if (dh >= 0) hsdCol = dh; startRow = 1; }
+                    const entries = rows.slice(startRow).map(r => ({ name: r[nameCol], hsd: r[hsdCol] })).filter(x => String(x.name || '').trim() || String(x.hsd || '').trim());
+                    const res = await upsertCatalogEntries(entries);
+                    showCatalogSummary(`File "${file.name}": Thêm ${res.added} • Cập nhật ${res.updated}.`);
+                } catch (err) { showCatalogSummary('Lỗi đọc file: ' + err.message, true); }
             };
-            reader.readAsArrayBuffer(file);
-            event.target.value = '';
+            reader.readAsArrayBuffer(file); event.target.value = '';
         }
-
         function downloadSampleCatalogCSV() {
-            const sample = ['Tên sản phẩm,HSD (ngày)', 'Bơ tỏi,120', 'Cánh gà,35', 'Nem 100,55', 'Tôm N/con 48/52,730'].join('\n');
-            const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'mau_danh_muc_hsd.csv';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            const blob = new Blob(['\uFEFF' + ['Tên sản phẩm,HSD (ngày)', 'Bơ tỏi,120', 'Cánh gà,35'].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'mau_danh_muc_hsd.csv';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         }
+        async function clearAllCatalogData() { catalog = []; await saveState(); updateAllViews(); showCatalogSummary('Đã xóa danh mục.'); }
+        async function resetCatalogData() { catalog = cloneDefault(DEFAULT_CATALOG); await saveState(); updateAllViews(); showCatalogSummary('Đã khôi phục HSD mặc định.'); }
 
-        function clearAllCatalogData() {
-            if (!catalog.length) return;
-            catalog = [];
-            saveState();
-            updateAllViews();
-            showCatalogSummary('Đã xóa toàn bộ danh mục sản phẩm.');
-        }
+        function updateAllViews() { updateStatsAndBadges(); updateSourceFilterOptions(); renderManualResultsTable(); renderTable(); renderCatalog(); }
 
-        function resetCatalogData() {
-            catalog = cloneDefault(DEFAULT_CATALOG);
-            saveState();
-            updateAllViews();
-            showCatalogSummary(`Đã khôi phục danh mục mặc định (${catalog.length} sản phẩm).`);
-        }
-
-        function updateAllViews() {
-            updateStatsAndBadges();
-            updateSourceFilterOptions();
-            renderManualResultsTable();
-            renderTable();
-            renderCatalog();
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            loadState();
+        document.addEventListener('DOMContentLoaded', async () => {
             updateApiKeyLabel();
             setupManualAutocomplete();
             setupDropZone();
             setupCatalogDelegation();
-
-            document.getElementById('checkDateInput').addEventListener('change', updateAllViews);
-            document.getElementById('extraDaysInput').addEventListener('input', updateAllViews);
+            await loadState();
+            document.getElementById('checkDateInput').addEventListener('change', async () => { await saveState(); updateAllViews(); });
+            document.getElementById('extraDaysInput').addEventListener('input', async () => { await saveState(); updateAllViews(); });
             updateAllViews();
         });
     </script>
