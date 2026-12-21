@@ -79,15 +79,15 @@
       <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-1.5 bg-slate-50 border border-[#e2ece7] rounded-xl px-2.5 py-1.5 text-xs">
           <span class="text-slate-500 font-medium">Ngày kiểm</span>
-          <input id="checkDate" type="date" value="2026-12-20" class="bg-transparent font-semibold text-slate-800 focus:outline-none tabular-nums" />
+          <input id="checkDate" type="date" class="bg-transparent font-semibold text-slate-800 focus:outline-none tabular-nums" />
         </label>
         <label class="flex items-center gap-1.5 bg-slate-50 border border-[#e2ece7] rounded-xl px-2.5 py-1.5 text-xs">
           <span class="text-slate-500 font-medium">+Ngày</span>
           <input id="extraDays" type="number" value="2" class="w-10 bg-transparent font-semibold text-slate-800 focus:outline-none tabular-nums text-center" />
         </label>
-        <label class="flex items-center gap-1.5 bg-slate-50 border border-[#e2ece7] rounded-xl px-2.5 py-1.5 text-xs">
+        <label class="flex items-center gap-1.5 bg-slate-50 border border-[#e2ece7] rounded-xl px-2.5 py-1.5 text-xs" title="Nhập Gemini API Key của bạn để quét ảnh bằng AI (chỉ lưu trên trình duyệt của bạn)">
           <span class="text-slate-500 font-medium">API Key</span>
-          <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-28 sm:w-32 bg-transparent text-slate-800 focus:outline-none" />
+          <input id="apiKeyInput" type="password" placeholder="Dán key AIza..." class="w-28 sm:w-32 bg-transparent text-slate-800 focus:outline-none" />
         </label>
         <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl border border-[#e2ece7] bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">In / PDF</button>
         <button type="button" onclick="exportCsv()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white shadow-sm transition">Xuất CSV</button>
@@ -129,7 +129,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
           </svg>
-          <span>Danh mục HSD (Ds.csv)</span>
+          <span>Danh mục HSD</span>
           <span id="catalogCountBadge" class="ml-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 tabular-nums">228</span>
         </button>
       </div>
@@ -149,11 +149,15 @@
                 </svg>
                 Quét ảnh giấy kiểm kê bằng AI
               </h2>
-              <span class="hidden sm:inline-block text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">gemini-3-flash-preview</span>
+              <span class="hidden sm:inline-block text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">gemini-2.5-flash</span>
             </div>
             <p class="text-xs sm:text-sm text-slate-500">
               Tải 1 hoặc nhiều ảnh (JPG/PNG) để tự động đọc tên sản phẩm và NSX theo đúng thứ tự trên giấy.
             </p>
+          </div>
+
+          <div id="apiKeyWarning" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">
+            Để dùng tính năng quét ảnh AI, hãy dán <b>Gemini API Key</b> cá nhân của bạn vào ô <b>API Key</b> ở góc trên cùng. (Tính năng nhập tay &amp; tính toán vẫn hoạt động bình thường không cần Key.)
           </div>
 
           <label id="dropzone" for="imageFiles"
@@ -225,7 +229,7 @@
                   <label for="manualNsx" class="block text-xs font-semibold text-slate-700 mb-1.5">
                     NSX (dd/mm) <span class="text-rose-500">*</span>
                   </label>
-                  <input id="manualNsx" type="text" placeholder="26/10"
+                  <input id="manualNsx" type="text" inputmode="numeric" placeholder="26/10 hoặc 2610"
                     class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm tabular-nums outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition" required />
                 </div>
 
@@ -255,7 +259,7 @@
           </div>
 
           <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span class="text-slate-500">Mở lại trang sẽ tự động trắng dữ liệu phiên</span>
+            <span class="text-slate-500">Tự giữ nháp khi tải lại trang (F5); đóng tab sẽ xóa</span>
             <button type="button" onclick="switchTab('result')" class="font-bold text-emerald-700 hover:underline">Xem Bảng Kết Quả →</button>
           </div>
         </section>
@@ -322,7 +326,7 @@
         <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
           <button type="button" onclick="resetSampleData()"
             class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">
-            Nạp mẫu 3 trang (tạm)
+            Nạp mẫu 3 trang
           </button>
           <button type="button" onclick="confirmClearAllItems()"
             class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
@@ -336,7 +340,7 @@
           <div class="text-sm font-bold text-slate-800">
             Danh sách kết quả <span id="tableMeta" class="text-slate-400 font-medium ml-1 tabular-nums">(0 dòng)</span>
           </div>
-          <div class="text-xs text-slate-400 hidden sm:block">Nhấp vào HSD để mở hộp thoại sửa nhanh</div>
+          <div class="text-xs text-slate-400 hidden sm:block">Nhấp vào HSD để sửa nhanh</div>
         </div>
 
         <div class="overflow-x-auto">
@@ -359,12 +363,12 @@
       </div>
     </div>
 
-    <!-- TAB 3: DANH MỤC HSD (Ds.csv) -->
+    <!-- TAB 3: DANH MỤC HSD -->
     <div id="tabCatalog" class="hidden bg-white rounded-2xl border border-[#e2ece7] shadow-sm p-5 sm:p-6 space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Danh mục HSD (Ds.csv)</h2>
-          <p class="text-xs text-slate-500">Toàn bộ 228 sản phẩm chuẩn • Lưu cục bộ trong trình duyệt</p>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Danh mục HSD</h2>
+          <p class="text-xs text-slate-500">Tự động lưu cục bộ trong trình duyệt của từng người dùng</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="catalogSearch" oninput="renderCatalog()" type="text" placeholder="Lọc danh mục..."
@@ -374,10 +378,21 @@
             <input id="csvCatalogInput" type="file" accept=".csv" onchange="importCatalogCsv(event)" class="hidden" />
           </label>
           <button type="button" onclick="resetCatalog()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-            Khôi phục danh mục gốc
+            Khôi phục gốc
           </button>
         </div>
       </div>
+
+      <!-- Quick Add Product to Catalog -->
+      <form onsubmit="addCatalogItem(event)" class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-[#e2ece7]">
+        <input id="newCatProduct" type="text" placeholder="Tên sản phẩm mới..." required
+          class="flex-1 min-w-[160px] border border-slate-200 rounded-xl px-3 py-1.5 text-sm bg-white outline-none focus:border-emerald-500" />
+        <input id="newCatHsd" type="number" min="1" placeholder="HSD (ngày)" required
+          class="w-28 border border-slate-200 rounded-xl px-3 py-1.5 text-sm bg-white tabular-nums outline-none focus:border-emerald-500" />
+        <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          + Thêm mã
+        </button>
+      </form>
 
       <div class="max-h-[540px] overflow-y-auto border border-[#e2ece7] rounded-xl">
         <table class="w-full text-sm text-left">
@@ -385,6 +400,7 @@
             <tr>
               <th class="px-4 py-3">Sản phẩm</th>
               <th class="px-4 py-3 w-36">HSD (ngày)</th>
+              <th class="px-4 py-3 w-20 text-right">Xóa</th>
             </tr>
           </thead>
           <tbody id="catalogBody" class="divide-y divide-slate-100"></tbody>
@@ -395,8 +411,6 @@
   </main>
 
   <script>
-    const DEFAULT_GEMINI_API_KEY = "AQ.Ab8RN6ItRVeOEHNpx0qO7_ETxcwgUWZA8ls8OMuOoQ7zvDCweA";
-
     const DEFAULT_CATALOG = [
       {"product": "Red 390", "hsd": 55}, {"product": "Z390", "hsd": 55}, {"product": "vl125", "hsd": 55}, {"product": "v125", "hsd": 55},
       {"product": "vl250", "hsd": 55}, {"product": "vl500", "hsd": 55}, {"product": "vl10f", "hsd": 55}, {"product": "vl10-1", "hsd": 55},
@@ -460,105 +474,30 @@
     const SAMPLE_ITEMS = [
       {"id": 1, "source": "Trang 1", "orderIndex": 1, "product": "Bơ tỏi", "nsx": "26/10", "hsd": 120},
       {"id": 2, "source": "Trang 1", "orderIndex": 2, "product": "Chân thảo mộc", "nsx": "7/11", "hsd": 120},
-      {"id": 3, "source": "Trang 1", "orderIndex": 3, "product": "Chân thảo mộc", "nsx": "13/11", "hsd": 120},
-      {"id": 4, "source": "Trang 1", "orderIndex": 4, "product": "XXTT phomai", "nsx": "13/11", "hsd": 90},
-      {"id": 5, "source": "Trang 1", "orderIndex": 5, "product": "XXTT phomai", "nsx": "7/11", "hsd": 90},
-      {"id": 6, "source": "Trang 1", "orderIndex": 6, "product": "Ham", "nsx": "14/11", "hsd": 90},
-      {"id": 7, "source": "Trang 1", "orderIndex": 7, "product": "Ham", "nsx": "19/11", "hsd": 90},
-      {"id": 8, "source": "Trang 1", "orderIndex": 8, "product": "XXTT tiêu xanh", "nsx": "17/9", "hsd": 120},
-      {"id": 9, "source": "Trang 1", "orderIndex": 9, "product": "Snack 3 vị", "nsx": "18/11", "hsd": 90},
-      {"id": 10, "source": "Trang 1", "orderIndex": 10, "product": "Kem nấm", "nsx": "9/11", "hsd": 120},
-      {"id": 11, "source": "Trang 1", "orderIndex": 11, "product": "Chân 5 vị", "nsx": "28/10", "hsd": 120},
-      {"id": 12, "source": "Trang 1", "orderIndex": 12, "product": "Gold A", "nsx": "7/11", "hsd": 120},
-      {"id": 13, "source": "Trang 2", "orderIndex": 1, "product": "Cánh gà", "nsx": "20/11", "hsd": 35},
-      {"id": 14, "source": "Trang 2", "orderIndex": 2, "product": "XK phomai 250", "nsx": "6/11", "hsd": 55},
-      {"id": 15, "source": "Trang 2", "orderIndex": 3, "product": "Bbao Bò phomai 520", "nsx": "8/12", "hsd": 30},
-      {"id": 16, "source": "Trang 2", "orderIndex": 4, "product": "V10 Tay", "nsx": "2/12", "hsd": 55},
-      {"id": 17, "source": "Trang 2", "orderIndex": 5, "product": "V10 Tay", "nsx": "3/12", "hsd": 55},
-      {"id": 18, "source": "Trang 2", "orderIndex": 6, "product": "N Sốt", "nsx": "5/12", "hsd": 40},
-      {"id": 19, "source": "Trang 2", "orderIndex": 7, "product": "THT", "nsx": "30/11", "hsd": 30},
-      {"id": 20, "source": "Trang 2", "orderIndex": 8, "product": "THT", "nsx": "5/12", "hsd": 30},
-      {"id": 21, "source": "Trang 2", "orderIndex": 9, "product": "Nem 100", "nsx": "24/11", "hsd": 55},
-      {"id": 22, "source": "Trang 2", "orderIndex": 10, "product": "Cốm 300 chill", "nsx": "30/11", "hsd": 55},
-      {"id": 23, "source": "Trang 2", "orderIndex": 11, "product": "Nem đặc sản", "nsx": "28/11", "hsd": 55},
-      {"id": 24, "source": "Trang 2", "orderIndex": 12, "product": "Nem đặc sản", "nsx": "29/11", "hsd": 55},
-      {"id": 25, "source": "Trang 2", "orderIndex": 13, "product": "Nem đặc sản", "nsx": "3/12", "hsd": 55},
-      {"id": 26, "source": "Trang 2", "orderIndex": 14, "product": "LX C x2", "nsx": "2/12", "hsd": 55},
-      {"id": 27, "source": "Trang 2", "orderIndex": 15, "product": "LX C x2", "nsx": "3/12", "hsd": 55},
-      {"id": 28, "source": "Trang 2", "orderIndex": 16, "product": "Hotdog 280 chill", "nsx": "3/12", "hsd": 40},
-      {"id": 29, "source": "Trang 2", "orderIndex": 17, "product": "Hải sản 200", "nsx": "16/11", "hsd": 55},
-      {"id": 30, "source": "Trang 2", "orderIndex": 18, "product": "LX 280", "nsx": "28/11", "hsd": 55},
-      {"id": 31, "source": "Trang 2", "orderIndex": 19, "product": "LX 280", "nsx": "1/12", "hsd": 55},
-      {"id": 32, "source": "Trang 2", "orderIndex": 20, "product": "THT 3 cây", "nsx": "30/11", "hsd": 30},
-      {"id": 33, "source": "Trang 2", "orderIndex": 21, "product": "Mực viên 200", "nsx": "3/12", "hsd": 55},
-      {"id": 34, "source": "Trang 2", "orderIndex": 22, "product": "Nem 180", "nsx": "26/11", "hsd": 55},
-      {"id": 35, "source": "Trang 2", "orderIndex": 23, "product": "Nem 180", "nsx": "27/11", "hsd": 55},
-      {"id": 36, "source": "Trang 2", "orderIndex": 24, "product": "Nem 180", "nsx": "28/11", "hsd": 55},
-      {"id": 37, "source": "Trang 2", "orderIndex": 25, "product": "Nem 180", "nsx": "29/11", "hsd": 55},
-      {"id": 38, "source": "Trang 2", "orderIndex": 26, "product": "Nem 180", "nsx": "3/12", "hsd": 55},
-      {"id": 39, "source": "Trang 2", "orderIndex": 27, "product": "V10F", "nsx": "3/12", "hsd": 55},
-      {"id": 40, "source": "Trang 2", "orderIndex": 28, "product": "Zing 10-1", "nsx": "30/11", "hsd": 55},
-      {"id": 41, "source": "Trang 2", "orderIndex": 29, "product": "Zing 10-1", "nsx": "2/12", "hsd": 55},
-      {"id": 42, "source": "Trang 2", "orderIndex": 30, "product": "Zing 10 x2", "nsx": "22/11", "hsd": 55},
-      {"id": 43, "source": "Trang 2", "orderIndex": 31, "product": "Cốm 300 chill", "nsx": "26/11", "hsd": 55},
-      {"id": 44, "source": "Trang 2", "orderIndex": 32, "product": "Cốm 300 chill", "nsx": "27/11", "hsd": 55},
-      {"id": 45, "source": "Trang 2", "orderIndex": 33, "product": "Cốm 300 chill", "nsx": "28/11", "hsd": 55},
-      {"id": 46, "source": "Trang 2", "orderIndex": 34, "product": "Cốm 300 chill", "nsx": "30/11", "hsd": 55},
-      {"id": 47, "source": "Trang 3", "orderIndex": 1, "product": "IR Dồi Sụn", "nsx": "4/12", "hsd": 35},
-      {"id": 48, "source": "Trang 3", "orderIndex": 2, "product": "Bò khoanh", "nsx": "18/11", "hsd": 40},
-      {"id": 49, "source": "Trang 3", "orderIndex": 3, "product": "Bò khoanh", "nsx": "2/12", "hsd": 40},
-      {"id": 50, "source": "Trang 3", "orderIndex": 4, "product": "Bò khoanh", "nsx": "24/11", "hsd": 40},
-      {"id": 51, "source": "Trang 3", "orderIndex": 5, "product": "Dồi Sụn", "nsx": "28/11", "hsd": 35},
-      {"id": 52, "source": "Trang 3", "orderIndex": 6, "product": "Bia 450", "nsx": "2/12", "hsd": 45},
-      {"id": 53, "source": "Trang 3", "orderIndex": 7, "product": "Bia 450", "nsx": "3/12", "hsd": 45},
-      {"id": 54, "source": "Trang 3", "orderIndex": 8, "product": "Bia 450", "nsx": "5/12", "hsd": 45},
-      {"id": 55, "source": "Trang 3", "orderIndex": 9, "product": "V125", "nsx": "27/11", "hsd": 55},
-      {"id": 56, "source": "Trang 3", "orderIndex": 10, "product": "Phomai 140", "nsx": "3/12", "hsd": 55},
-      {"id": 57, "source": "Trang 3", "orderIndex": 11, "product": "Phomai 5 Sao", "nsx": "9/12", "hsd": 35},
-      {"id": 58, "source": "Trang 3", "orderIndex": 12, "product": "Vque 5 Sao", "nsx": "30/11", "hsd": 35},
-      {"id": 59, "source": "Trang 3", "orderIndex": 13, "product": "Ức gà x2", "nsx": "9/12", "hsd": 35},
-      {"id": 60, "source": "Trang 3", "orderIndex": 14, "product": "Nha trang 500 ĐL", "nsx": "11/9", "hsd": 180},
-      {"id": 61, "source": "Trang 3", "orderIndex": 15, "product": "Hotdog 70 ĐL", "nsx": "11/9", "hsd": 180},
-      {"id": 62, "source": "Trang 3", "orderIndex": 16, "product": "Tôm N/con 48/52", "nsx": "4/3", "hsd": 730},
-      {"id": 63, "source": "Trang 3", "orderIndex": 17, "product": "Tôm N/con 25/30", "nsx": "31/1", "hsd": 730},
-      {"id": 64, "source": "Trang 3", "orderIndex": 18, "product": "Tôm N/con 25/30", "nsx": "26/2", "hsd": 730},
-      {"id": 65, "source": "Trang 3", "orderIndex": 19, "product": "Gà 300 ĐL", "nsx": "25/9", "hsd": 180},
-      {"id": 66, "source": "Trang 3", "orderIndex": 20, "product": "Donut", "nsx": "24/1", "hsd": 540},
-      {"id": 67, "source": "Trang 3", "orderIndex": 21, "product": "Nugget 500", "nsx": "24/2", "hsd": 540},
-      {"id": 68, "source": "Trang 3", "orderIndex": 22, "product": "Nem lụi", "nsx": "12/10", "hsd": 180},
-      {"id": 69, "source": "Trang 3", "orderIndex": 23, "product": "Nem lụi", "nsx": "22/10", "hsd": 180},
-      {"id": 70, "source": "Trang 3", "orderIndex": 24, "product": "Pháp 110", "nsx": "2/12", "hsd": 45}
+      {"id": 3, "source": "Trang 2", "orderIndex": 1, "product": "Cánh gà", "nsx": "20/11", "hsd": 35},
+      {"id": 4, "source": "Trang 2", "orderIndex": 2, "product": "THT", "nsx": "30/11", "hsd": 30},
+      {"id": 5, "source": "Trang 3", "orderIndex": 1, "product": "Bia 450", "nsx": "2/12", "hsd": 45},
+      {"id": 6, "source": "Trang 3", "orderIndex": 2, "product": "Nem lụi", "nsx": "12/10", "hsd": 180}
     ];
 
     const STORAGE_KEYS = {
-      catalog: "hsd_catalog_228_v3",
-      items: "can_date_items_v3",
-      apiKey: "gemini_api_key"
+      catalog: "hsd_catalog_228_v4",
+      itemsSession: "can_date_session_items_v4",
+      apiKey: "gemini_api_key_user"
     };
 
-    function clearPersistedSessionItems() {
+    function safeGetJson(storage, key, fallback) {
       try {
-        localStorage.removeItem(STORAGE_KEYS.items);
-      } catch (e) {}
-    }
-
-    function safeGetJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
+        const raw = storage.getItem(key);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
 
-    function safeSetJson(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {
-        showToast("Không thể lưu bộ nhớ trình duyệt", "error");
-      }
+    function safeSetJson(storage, key, value) {
+      try { storage.setItem(key, JSON.stringify(value)); }
+      catch (e) { showToast("Không thể lưu bộ nhớ trình duyệt", "error"); }
     }
 
     function safeGetString(key, fallback) {
@@ -571,21 +510,36 @@
       catch (e) {}
     }
 
-    function getActiveApiKey() {
-      const inputVal = document.getElementById("apiKeyInput")?.value.trim();
-      return inputVal || DEFAULT_GEMINI_API_KEY.trim();
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    clearPersistedSessionItems();
+    function getActiveApiKey() {
+      return document.getElementById("apiKeyInput")?.value.trim() || "";
+    }
 
-    let catalog = safeGetJson(STORAGE_KEYS.catalog, DEFAULT_CATALOG.slice());
+    function updateApiKeyWarning() {
+      const warn = document.getElementById("apiKeyWarning");
+      if (warn) warn.classList.toggle("hidden", Boolean(getActiveApiKey()));
+    }
+
+    let catalog = safeGetJson(localStorage, STORAGE_KEYS.catalog, DEFAULT_CATALOG.slice());
     if (!catalog.length) catalog = DEFAULT_CATALOG.slice();
-    let items = [];
+    let items = safeGetJson(sessionStorage, STORAGE_KEYS.itemsSession, []);
     let selectedFiles = [];
+    let previewUrls = [];
     let selectedPage = "all";
     let editingHsdId = null;
     let lastAddedId = null;
     let confirmCallback = null;
+
+    function persistItems() {
+      safeSetJson(sessionStorage, STORAGE_KEYS.itemsSession, items);
+    }
 
     function norm(s) {
       return String(s || "")
@@ -661,6 +615,7 @@
       const item = items.find(i => i.id === editingHsdId);
       if (item) {
         item.hsd = val;
+        persistItems();
         renderAll();
         showToast("Đã cập nhật HSD", "success");
       }
@@ -713,13 +668,20 @@
     }
 
     function getCheckDateObj() {
-      const val = document.getElementById("checkDate")?.value || "2026-12-20";
+      const val = document.getElementById("checkDate")?.value || getTodayIso();
       const d = new Date(val + "T00:00:00");
-      return isNaN(d.getTime()) ? new Date(2026, 11, 20) : d;
+      return isNaN(d.getTime()) ? new Date() : d;
+    }
+
+    function normalizeNsxInput(raw) {
+      const s = String(raw || "").trim();
+      if (/^\d{4}$/.test(s)) return `${s.slice(0, 2)}/${s.slice(2, 4)}`;
+      if (/^\d{3}$/.test(s)) return `${s.slice(0, 1)}/${s.slice(1, 3)}`;
+      return s;
     }
 
     function parseNsx(nsxStr, checkDate) {
-      const s = String(nsxStr || "").trim();
+      const s = normalizeNsxInput(nsxStr);
       const cd = checkDate instanceof Date ? checkDate : getCheckDateObj();
 
       const mFull = s.match(/^(\d{1,2})\s*[/\-]\s*(\d{1,2})\s*[/\-]\s*(\d{2,4})$/);
@@ -729,7 +691,7 @@
         let year = parseInt(mFull[3], 10);
         if (year < 100) year += 2000;
         const dt = new Date(year, month - 1, day);
-        return isNaN(dt.getTime()) ? null : dt;
+        return isNaN(dt.getTime()) || dt.getMonth() !== month - 1 ? null : dt;
       }
 
       const mShort = s.match(/(\d{1,2})\s*[/\-]\s*(\d{1,2})/);
@@ -737,6 +699,7 @@
       const day = parseInt(mShort[1], 10);
       const month = parseInt(mShort[2], 10);
       let dt = new Date(cd.getFullYear(), month - 1, day);
+      if (dt.getMonth() !== month - 1) return null;
       if (dt > cd) dt = new Date(cd.getFullYear() - 1, month - 1, day);
       return isNaN(dt.getTime()) ? null : dt;
     }
@@ -771,6 +734,11 @@
       if (tab === "catalog") renderCatalog();
     }
 
+    function revokePreviewUrls() {
+      previewUrls.forEach(u => URL.revokeObjectURL(u));
+      previewUrls = [];
+    }
+
     function handleSelectedFiles(files) {
       const valid = Array.from(files || []).filter(f => f.type.startsWith("image/"));
       if (!valid.length) {
@@ -787,6 +755,7 @@
     }
 
     function clearSelectedFiles() {
+      revokePreviewUrls();
       selectedFiles = [];
       const input = document.getElementById("imageFiles");
       if (input) input.value = "";
@@ -796,6 +765,7 @@
     }
 
     function renderImagePreviews() {
+      revokePreviewUrls();
       const header = document.getElementById("previewHeader");
       const countLabel = document.getElementById("previewCountLabel");
       const grid = document.getElementById("previewList");
@@ -810,6 +780,7 @@
       countLabel.textContent = `${selectedFiles.length} ảnh đã chọn`;
       grid.innerHTML = selectedFiles.map((f, idx) => {
         const url = URL.createObjectURL(f);
+        previewUrls.push(url);
         return `
           <div class="relative border border-[#e2ece7] rounded-xl overflow-hidden bg-slate-50 group">
             <img src="${url}" class="w-full h-16 object-cover" alt="Ảnh ${idx + 1}" />
@@ -838,6 +809,12 @@
         return;
       }
       const apiKey = getActiveApiKey();
+      if (!apiKey) {
+        updateApiKeyWarning();
+        showToast("Vui lòng nhập Gemini API Key ở góc trên cùng trước", "error");
+        document.getElementById("apiKeyInput")?.focus();
+        return;
+      }
       const statusEl = document.getElementById("scanStatus");
       const progressEl = document.getElementById("scanProgress");
       const btn = document.getElementById("scanBtn");
@@ -853,7 +830,7 @@
 
           const { mimeType, base64 } = await readFileAsBase64(file);
           const prompt = "Trích xuất danh sách sản phẩm và NSX (dd/mm) theo đúng thứ tự từ trên xuống dưới trên ảnh. Chỉ trả về JSON mảng: [{\"product\":\"...\",\"nsx\":\"dd/mm\"}]";
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent${apiKey ? `?key=${encodeURIComponent(apiKey)}` : ""}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
           const res = await fetch(url, {
             method: "POST",
@@ -867,7 +844,8 @@
           if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
 
           const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-          const cleaned = rawText.replace(/```json|```/gi, "").trim();
+          const matchArr = rawText.match(/\[[\s\S]*\]/);
+          const cleaned = matchArr ? matchArr[0] : "[]";
           const parsed = JSON.parse(cleaned);
 
           let idx = 1;
@@ -879,7 +857,7 @@
                 source: pageName,
                 orderIndex: idx++,
                 product: String(row.product).trim(),
-                nsx: String(row.nsx).trim(),
+                nsx: normalizeNsxInput(row.nsx),
                 hsd: findHsd(row.product)
               });
               addedTotal++;
@@ -888,8 +866,9 @@
           progressEl.style.width = `${Math.round(((i + 1) / selectedFiles.length) * 100)}%`;
         }
 
+        persistItems();
         renderAll();
-        statusEl.textContent = `Hoàn tất! Đã thêm ${addedTotal} dòng từ ${selectedFiles.length} ảnh (chỉ lưu trong phiên này).`;
+        statusEl.textContent = `Hoàn tất! Đã thêm ${addedTotal} dòng từ ${selectedFiles.length} ảnh.`;
         showToast(`Đã quét xong ${addedTotal} sản phẩm!`, "success");
       } catch (err) {
         statusEl.textContent = "Lỗi quét AI: " + err.message;
@@ -913,6 +892,7 @@
         note.classList.remove("hidden");
       }
       hideProductSuggestions();
+      document.getElementById("manualNsx")?.focus();
     }
 
     function handleManualProductInput() {
@@ -973,7 +953,8 @@
     function addManualItem(e) {
       e.preventDefault();
       const product = document.getElementById("manualProduct").value.trim();
-      const nsx = document.getElementById("manualNsx").value.trim();
+      const nsxRaw = document.getElementById("manualNsx").value.trim();
+      const nsx = normalizeNsxInput(nsxRaw);
       const hsdVal = parseInt(document.getElementById("manualHsd").value, 10) || findHsd(product);
       const rawSource = document.getElementById("manualSource").value.trim();
       const source = normalizeSource(rawSource || "Trang 1", 1);
@@ -984,7 +965,7 @@
       }
 
       if (!parseNsx(nsx, getCheckDateObj())) {
-        showToast("Định dạng NSX không hợp lệ (ví dụ: 26/10 hoặc 26/10/2026)", "error");
+        showToast("Định dạng NSX không hợp lệ (ví dụ: 26/10 hoặc 2610)", "error");
         return;
       }
 
@@ -1004,12 +985,14 @@
         hsd: hsdVal
       });
 
+      persistItems();
       renderAll();
 
       document.getElementById("manualProduct").value = "";
       document.getElementById("manualNsx").value = "";
       document.getElementById("suggestedHsdNote").classList.add("hidden");
       hideProductSuggestions();
+      document.getElementById("manualProduct").focus();
 
       const pct = calcPct(nsx, hsdVal);
       showToast(`Đã thêm "${product}" (${pct === null ? "-" : pct.toFixed(1) + "%"})`, "success");
@@ -1023,6 +1006,7 @@
 
     function deleteItem(id) {
       items = items.filter(i => i.id !== id);
+      persistItems();
       renderAll();
       showToast("Đã xóa dòng sản phẩm");
     }
@@ -1031,6 +1015,7 @@
       openConfirm("Xóa trang", `Bạn có chắc muốn xóa toàn bộ dữ liệu thuộc "${pageName}"?`, () => {
         items = items.filter(i => normalizeSource(i.source) !== pageName);
         if (selectedPage === pageName) selectedPage = "all";
+        persistItems();
         renderAll();
         showToast(`Đã xóa ${pageName}`, "success");
       });
@@ -1041,40 +1026,46 @@
       openConfirm("Xóa tất cả dữ liệu", "Toàn bộ các dòng kết quả hiện tại sẽ bị xóa. Bạn chắc chắn chứ?", () => {
         items = [];
         selectedPage = "all";
+        persistItems();
         renderAll();
         showToast("Đã xóa tất cả dữ liệu", "success");
       });
     }
 
     function resetSampleData() {
-      openConfirm("Nạp dữ liệu mẫu tạm", "Nạp dữ liệu mẫu 3 trang (70 dòng) cho phiên hiện tại? Dữ liệu sẽ tự mất khi mở lại trang.", () => {
+      openConfirm("Nạp dữ liệu mẫu", "Nạp dữ liệu mẫu 3 trang để dùng thử giao diện?", () => {
         items = SAMPLE_ITEMS.slice();
         selectedPage = "all";
+        persistItems();
         renderAll();
-        showToast("Đã nạp dữ liệu mẫu 3 trang", "success");
+        showToast("Đã nạp dữ liệu mẫu", "success");
       });
     }
 
     function getStatusInfo(pct) {
       if (pct === null || isNaN(pct)) {
         return {
+          label: "N/A",
           barClass: "bg-slate-300",
           badgeHtml: '<span class="px-2.5 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600 font-medium">N/A</span>'
         };
       }
       if (pct < 40) {
         return {
+          label: "Nguy cấp",
           barClass: "bg-rose-500",
           badgeHtml: '<span class="px-2.5 py-0.5 rounded-full text-xs bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Nguy cấp</span>'
         };
       }
       if (pct <= 70) {
         return {
+          label: "Cần chú ý",
           barClass: "bg-amber-500",
           badgeHtml: '<span class="px-2.5 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700 border border-amber-200 font-semibold">Cần chú ý</span>'
         };
       }
       return {
+        label: "An toàn",
         barClass: "bg-emerald-500",
         badgeHtml: '<span class="px-2.5 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">An toàn</span>'
       };
@@ -1262,20 +1253,52 @@
         : `<tr><td colspan="8" class="px-4 py-10 text-center text-sm text-slate-400">Chưa có dữ liệu trong phiên này.</td></tr>`;
     }
 
+    function addCatalogItem(e) {
+      e.preventDefault();
+      const prod = document.getElementById("newCatProduct").value.trim();
+      const hsd = parseInt(document.getElementById("newCatHsd").value, 10);
+      if (!prod || !hsd || hsd <= 0) return;
+
+      const existing = catalog.find(c => norm(c.product) === norm(prod));
+      if (existing) {
+        existing.hsd = hsd;
+        showToast(`Đã cập nhật "${existing.product}" → ${hsd} ngày`, "success");
+      } else {
+        catalog.unshift({ product: prod, hsd });
+        showToast(`Đã thêm mã "${prod}" (${hsd} ngày)`, "success");
+      }
+      safeSetJson(localStorage, STORAGE_KEYS.catalog, catalog);
+      document.getElementById("newCatProduct").value = "";
+      document.getElementById("newCatHsd").value = "";
+      renderCatalog();
+    }
+
+    function deleteCatalogItem(idx) {
+      const removed = catalog.splice(idx, 1)[0];
+      safeSetJson(localStorage, STORAGE_KEYS.catalog, catalog);
+      renderCatalog();
+      if (removed) showToast(`Đã xóa "${removed.product}" khỏi danh mục`);
+    }
+
     function renderCatalog() {
       document.getElementById("catalogCountBadge").textContent = catalog.length;
       document.getElementById("headerCatalogBadge").textContent = `${catalog.length} HSD`;
 
       const q = norm(document.getElementById("catalogSearch")?.value || "");
-      const list = catalog.filter(c => !q || norm(c.product).includes(q));
+      const list = catalog
+        .map((c, idx) => ({ ...c, idx }))
+        .filter(c => !q || norm(c.product).includes(q));
 
       document.getElementById("catalogBody").innerHTML = list.length
         ? list.map(c => `
             <tr class="hover:bg-emerald-50/30 transition">
               <td class="px-4 py-2.5 font-medium text-slate-800">${esc(c.product)}</td>
               <td class="px-4 py-2.5 tabular-nums text-emerald-700 font-semibold">${c.hsd} ngày</td>
+              <td class="px-4 py-2.5 text-right">
+                <button type="button" onclick="deleteCatalogItem(${c.idx})" class="text-xs font-semibold text-rose-600 hover:underline">Xóa</button>
+              </td>
             </tr>`).join("")
-        : `<tr><td colspan="2" class="px-4 py-8 text-center text-sm text-slate-400">Không tìm thấy sản phẩm trong danh mục.</td></tr>`;
+        : `<tr><td colspan="3" class="px-4 py-8 text-center text-sm text-slate-400">Không tìm thấy sản phẩm trong danh mục.</td></tr>`;
     }
 
     function importCatalogCsv(e) {
@@ -1296,7 +1319,7 @@
           });
           if (imported.length) {
             catalog = imported;
-            safeSetJson(STORAGE_KEYS.catalog, catalog);
+            safeSetJson(localStorage, STORAGE_KEYS.catalog, catalog);
             renderCatalog();
             showToast(`Đã nhập ${imported.length} sản phẩm HSD`, "success");
           } else {
@@ -1313,30 +1336,38 @@
     function resetCatalog() {
       openConfirm("Khôi phục danh mục gốc", "Khôi phục lại danh mục chuẩn 228 sản phẩm HSD?", () => {
         catalog = DEFAULT_CATALOG.slice();
-        safeSetJson(STORAGE_KEYS.catalog, catalog);
+        safeSetJson(localStorage, STORAGE_KEYS.catalog, catalog);
         renderCatalog();
         showToast("Đã khôi phục danh mục HSD gốc", "success");
       });
     }
 
     function exportCsv() {
-      const lines = ["STT,Trang,San pham,NSX,HSD (ngay),Can date (%)"];
+      if (!items.length) {
+        showToast("Chưa có dữ liệu để xuất CSV", "error");
+        return;
+      }
+      const lines = ["STT,Trang,San pham,NSX,HSD (ngay),Can date (%),Trang thai"];
       items.forEach((r, idx) => {
         const pct = calcPct(r.nsx, r.hsd);
+        const st = getStatusInfo(pct);
         lines.push([
           r.orderIndex || idx + 1,
           `"${normalizeSource(r.source)}"`,
           `"${String(r.product).replace(/"/g, '""')}"`,
           `"${r.nsx}"`,
           r.hsd,
-          pct === null ? "" : pct.toFixed(2)
+          pct === null ? "" : pct.toFixed(2),
+          `"${st.label}"`
         ].join(","));
       });
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "can_date_pro_ket_qua.csv";
+      const dateTag = document.getElementById("checkDate")?.value || getTodayIso();
+      a.download = `can_date_${dateTag}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       showToast("Đã xuất file CSV kết quả", "success");
     }
 
@@ -1349,14 +1380,14 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      clearPersistedSessionItems();
+      document.getElementById("checkDate").value = getTodayIso();
 
       const apiKeyInput = document.getElementById("apiKeyInput");
-      const savedKey = safeGetString(STORAGE_KEYS.apiKey, "");
-      apiKeyInput.value = savedKey || DEFAULT_GEMINI_API_KEY;
-      apiKeyInput.addEventListener("change", e => {
+      apiKeyInput.value = safeGetString(STORAGE_KEYS.apiKey, "");
+      updateApiKeyWarning();
+      apiKeyInput.addEventListener("input", e => {
         safeSetString(STORAGE_KEYS.apiKey, e.target.value.trim());
-        showToast("Đã lưu Gemini API Key", "success");
+        updateApiKeyWarning();
       });
 
       document.getElementById("confirmOkBtn").addEventListener("click", () => {
