@@ -536,11 +536,24 @@
         }
         function matchCatalogHsd(name) {
             const q = normalizeText(name);
-            if (!q) return 55;
+            if (!q) return null;
+
             const exact = catalog.find(c => normalizeText(c.name) === q);
             if (exact) return Number(exact.hsd) || 55;
-            const partial = catalog.find(c => q.includes(normalizeText(c.name)) || normalizeText(c.name).includes(q));
-            return partial ? (Number(partial.hsd) || 55) : 55;
+
+            let best = null;
+            let bestLen = -1;
+            for (const c of catalog) {
+                const cn = normalizeText(c.name);
+                if (!cn) continue;
+                if (q.includes(cn) || cn.includes(q)) {
+                    if (cn.length > bestLen) {
+                        best = c;
+                        bestLen = cn.length;
+                    }
+                }
+            }
+            return best ? (Number(best.hsd) || 55) : null;
         }
         async function callGeminiScanWithFallback(base64Data, mimeType, apiKey) {
             const catalogNames = catalog.map(c => c.name).slice(0, 260).join(', ');
@@ -601,7 +614,7 @@
                     for (const row of rows) {
                         const name = String(row?.name || '').trim(), nsx = String(row?.nsx || '').trim();
                         if (!name || !nsx) continue;
-                        const hsd = Number(row?.hsd) > 0 ? Number(row.hsd) : matchCatalogHsd(name);
+                        const hsd = matchCatalogHsd(name) ?? 55;
                         items.push({ id: 'ai-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), name, nsx, hsd, source: sourceName, orderIndex: ++order, isManual: false });
                         addedCount++; fileAdded++;
                     }
