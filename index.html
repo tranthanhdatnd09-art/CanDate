@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản Lý &amp; Tính Cận Date (%)</title>
+    <title>Quản Lý &amp; Tính Cận Date (%) • QC KHO</title>
+    <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='none' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='2'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='22' font-weight='800' letter-spacing='-0.5' fill='%23ffffff'%3EQC%3C/text%3E%3Cpath d='M18 47h28' stroke='%23a7f3d0' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -22,8 +23,12 @@
     <header class="bg-white border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                    <i class="fa-solid fa-calendar-check text-sm"></i>
+                <div id="brandLogoBox" class="h-9 px-2.5 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center gap-1.5 shadow-sm shrink-0" title="Logo QC KHO">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 8.5L12 4l8 4.5v7L12 20l-8-4.5v-7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M8.5 12l2.3 2.3L15.8 9.3" stroke="#a7f3d0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="text-xs font-extrabold tracking-tight leading-none">QC KHO</span>
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">Quản Lý &amp; Tính Cận Date (%)</h1>
@@ -196,6 +201,7 @@
     <script>
         const STORAGE_ITEMS_KEY = 'cd_items_v2', STORAGE_CATALOG_KEY = 'cd_catalog_v2', STORAGE_CONFIG_KEY = 'cd_config_v1', STORAGE_API_KEY = 'cd_gemini_key_v1';
         const DANGER_THRESHOLD = 40, WARNING_THRESHOLD = 70;
+        const QC_KHO_FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><rect x="6" y="6" width="52" height="52" rx="12" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/><text x="32" y="37" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="800" letter-spacing="-0.5" fill="#ffffff">QC</text><path d="M18 47h28" stroke="#a7f3d0" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 
         const DEFAULT_CATALOG = [
             { name: "Red 390", hsd: 55 }, { name: "Z390", hsd: 55 }, { name: "vl125", hsd: 55 }, { name: "v125", hsd: 55 },
@@ -265,6 +271,11 @@
         let catalog = [], items = [];
         const normalizeText = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
         const escapeHtml = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        function applyQcKhoFavicon() {
+            const link = document.getElementById('faviconLink');
+            if (!link) return;
+            link.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(QC_KHO_FAVICON_SVG);
+        }
         function showToast(msg, type='success') {
             const t = document.getElementById('toastBanner');
             t.className = `fixed bottom-4 right-4 z-50 max-w-sm rounded-xl shadow-lg border px-4 py-3 text-sm font-medium flex items-center gap-2.5 ${type==='error'?'bg-rose-50 border-rose-200 text-rose-800':'bg-emerald-50 border-emerald-200 text-emerald-800'}`;
@@ -679,7 +690,7 @@
             document.getElementById('catalogTableBody').innerHTML = list.map((c,i)=>`<tr><td class="py-2 px-4 text-center text-xs text-slate-400">${i+1}</td><td class="py-2 px-4 font-medium">${escapeHtml(c.name)}</td><td class="py-2 px-4 text-center text-emerald-700 font-semibold">${c.hsd}</td><td class="py-2 px-4 text-center"><button onclick="catalog.splice(catalog.findIndex(x=>x.name==='${escapeHtml(c.name).replace(/'/g,"\\'")}'),1);saveState();updateAllViews();" class="text-rose-600"><i class="fa-regular fa-trash-can"></i></button></td></tr>`).join('');
         }
         document.addEventListener('DOMContentLoaded', ()=>{
-            loadState(); initManualAutocomplete(); const sSel = document.getElementById('sortSelect'); if (sSel) sSel.value = 'original'; updateApiKeyLabel(); updateAllViews();
+            applyQcKhoFavicon(); loadState(); initManualAutocomplete(); const sSel = document.getElementById('sortSelect'); if (sSel) sSel.value = 'original'; updateApiKeyLabel(); updateAllViews();
             document.getElementById('checkDateInput').addEventListener('change', ()=>{ saveState(); updateAllViews(); });
             document.getElementById('extraDaysInput').addEventListener('input', ()=>{ saveState(); updateAllViews(); });
         });
